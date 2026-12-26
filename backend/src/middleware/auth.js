@@ -8,53 +8,114 @@
 
 import { auth, isFirebaseAdminConfigured } from "../config/firebase.js";
 import CandidateProfile from "../models/CandidateProfile.js";
+import {
+  ACCESS_COOKIE_NAME,
+  parseCookies,
+  verifyAccessJwt,
+} from "../services/auth/jwtCookies.js";
 
 /**
- * Verifies the Firebase ID Token in the Authorization header.
- * Attaches decoded user info to req.user: { uid, email, email_verified }
+ * Verifies either:
+ *  1) `Authorization: Bearer <Firebase ID Token>` header, OR
+ *  2) `cpc_access_token` HttpOnly JWT Cookie (Phase C).
+ *
+ * Attaches decoded user info to req.user: { uid, email, email_verified, role, authSource }
  */
 export const authenticate = async (req, res, next) => {
   const authHeader = req.headers.authorization;
 
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return res.status(401).json({
-      success: false,
-      message: "Authentication required. Bearer ID token is missing.",
-    });
+  // 1. Primary path when Bearer header is explicitly supplied
+  if (authHeader !== undefined) {
+    if (!authHeader.startsWith("Bearer ")) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required. Bearer ID token is missing.",
+      });
+    }
+
+    const token = authHeader.slice(7).trim();
+    if (!token) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required. ID token cannot be empty.",
+      });
+    }
+
+    if (!isFirebaseAdminConfigured || !auth) {
+      return res.status(503).json({
+        success: false,
+        message:
+          "Authentication service temporarily unavailable: Firebase Admin SDK credentials are not configured on the backend.",
+      });
+    }
+
+    try {
+      const decoded = await auth.verifyIdToken(token);
+      req.user = {
+        uid: decoded.uid,
+        email: (decoded.email || "").toLowerCase().trim(),
+        email_verified: Boolean(decoded.email_verified),
+        role: decoded.role || "candidate",
+        authSource: "bearer",
+        decoded,
+      };
+      return next();
+    } catch (err) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid or expired authentication token. Please sign in again.",
+        error: err.code || err.message,
+      });
+    }
   }
 
-  const token = authHeader.slice(7).trim();
-  if (!token) {
-    return res.status(401).json({
-      success: false,
-      message: "Authentication required. ID token cannot be empty.",
-    });
-  }
-
-  if (!isFirebaseAdminConfigured || !auth) {
-    return res.status(503).json({
-      success: false,
-      message:
-        "Authentication service temporarily unavailable: Firebase Admin SDK credentials are not configured on the backend.",
-    });
-  }
-
-  try {
-    const decoded = await auth.verifyIdToken(token);
+  // 2. HttpOnly Access JWT Cookie fallback (XSS-safe browser session)
+  const cookies = parseCookies(req);
+  const cookieToken = cookies[ACCESS_COOKIE_NAME];
+  if (cookieToken) {
+    const claims = verifyAccessJwt(cookieToken);
+    if (!claims) {
+      return res.status(401).json({
+        success: false,
+        code: "ACCESS_TOKEN_EXPIRED",
+        message: "Access session expired or invalid. Refreshing session...",
+      });
+    }
     req.user = {
-      uid: decoded.uid,
-      email: (decoded.email || "").toLowerCase().trim(),
-      email_verified: Boolean(decoded.email_verified),
-      decoded,
+      uid: claims.uid,
+      email: claims.email,
+      email_verified: Boolean(claims.email_verified),
+      role: claims.role || "candidate",
+      authSource: "cookie",
     };
-    next();
-  } catch (err) {
+    return next();
+  }
+
+  return res.status(401).json({
+    success: false,
+    message: "Authentication required. Bearer ID token is missing.",
+  });
+};
+
+/**
+ * Role-Based Access Control (RBAC) guard.
+ */
+export const requireRole = (...allowedRoles) => (req, res, next) => {
+  if (!req.user) {
     return res.status(401).json({
       success: false,
-      message: "Invalid or expired authentication token. Please sign in again.",
-      error: err.code || err.message,
+      message: "Authentication required.",
     });
   }
+  const userRole = req.user.role || "candidate";
+  if (!allowedRoles.includes(userRole)) {
+    return res.status(403).json({
+      success: false,
+      code: "FORBIDDEN_ROLE",
+      message: "Forbidden: insufficient role permissions.",
+    });
+  }
+  return next();
 };
 
 /**

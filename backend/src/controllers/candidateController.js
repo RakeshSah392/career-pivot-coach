@@ -7,6 +7,7 @@
 
 import { createProfileSchema, updateProfileSchema } from "../utils/profileValidation.js";
 import * as candidateService from "../services/candidateService.js";
+import { analyzeParsedResume } from "../services/resume/parseHealth.js";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -120,7 +121,11 @@ export const uploadResume = asyncHandler(async (req, res) => {
     throw new Error("Email parameter is required.");
   }
 
-  const profile = await candidateService.attachResume(email, req.file);
+  const { profile, layoutAudit } = await candidateService.attachResume(email, req.file);
+  const diagnostics = {
+    ...analyzeParsedResume(profile.resume.extractedText),
+    layoutAudit,
+  };
 
   res.status(200).json({
     success: true,
@@ -130,6 +135,7 @@ export const uploadResume = asyncHandler(async (req, res) => {
       mimeType:     profile.resume.mimeType,
       sizeBytes:    profile.resume.sizeBytes,
       parsedMeta:   profile.resume.parsedMeta,
+      diagnostics,
       // Return a preview of the extracted text (first 300 chars) for
       // immediate confirmation — never the full text in this endpoint.
       textPreview:  profile.resume.extractedText.slice(0, 300) + "…",
@@ -142,5 +148,15 @@ export const getResumeMeta = asyncHandler(async (req, res) => {
   const meta = await candidateService.getResumeMeta(email);
 
   res.status(200).json({ success: true, data: meta });
+});
+
+export const deleteResume = asyncHandler(async (req, res) => {
+  const { email } = req.params;
+  await candidateService.removeResume(email);
+
+  res.status(200).json({
+    success: true,
+    message: "Saved resume removed from your profile.",
+  });
 });
 

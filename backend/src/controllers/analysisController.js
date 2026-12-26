@@ -41,13 +41,16 @@ export const runAnalysis = asyncHandler(async (req, res) => {
 
 export const getAnalyses = asyncHandler(async (req, res) => {
   const { email } = req.params;
+  const includeArchived = req.query.includeArchived === "true";
 
   if (!email) {
     res.status(400);
     throw new Error("Candidate email parameter is required.");
   }
 
-  const records = await analysisService.getAnalysesForCandidate(email);
+  const records = await analysisService.getAnalysesForCandidate(email, {
+    includeArchived,
+  });
 
   res.status(200).json({
     success: true,
@@ -69,6 +72,27 @@ export const getAnalysis = asyncHandler(async (req, res) => {
   res.status(200).json({
     success: true,
     data: record,
+  });
+});
+
+export const archiveAnalysis = asyncHandler(async (req, res) => {
+  const { email, analysisId } = req.params;
+  const record = await analysisService.archiveAnalysisById(email, analysisId);
+
+  res.status(200).json({
+    success: true,
+    message: "Analysis archived successfully.",
+    data: record,
+  });
+});
+
+export const deleteAnalysis = asyncHandler(async (req, res) => {
+  const { email, analysisId } = req.params;
+  await analysisService.deleteAnalysisById(email, analysisId);
+
+  res.status(200).json({
+    success: true,
+    message: "Analysis deleted permanently.",
   });
 });
 

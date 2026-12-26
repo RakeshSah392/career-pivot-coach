@@ -7,6 +7,7 @@
 
 import CandidateProfile from "../models/CandidateProfile.js";
 import { extractTextFromBuffer } from "./resumeParser.js";
+import { analyzeParsedResume } from "./resume/parseHealth.js";
 
 // ─── Profile ──────────────────────────────────────────────────────────────────
 
@@ -77,7 +78,7 @@ export const updateProfile = async (email, updates) => {
   const profile = await CandidateProfile.findOneAndUpdate(
     { email: email.toLowerCase() },
     { $set: updates },
-    { new: true, runValidators: true }
+    { returnDocument: "after", runValidators: true }
   );
   if (!profile) {
     const err = new Error("Candidate profile not found.");
@@ -99,7 +100,7 @@ export const updateProfile = async (email, updates) => {
  */
 export const attachResume = async (email, file) => {
   // 1. Parse — throws on unsupported type or empty content.
-  const { text, wordCount, charCount, extractedAt } = await extractTextFromBuffer(
+  const { text, wordCount, charCount, extractedAt, layoutAudit } = await extractTextFromBuffer(
     file.buffer,
     file.mimetype
   );
@@ -118,7 +119,7 @@ export const attachResume = async (email, file) => {
         },
       },
     },
-    { new: true, runValidators: true }
+    { returnDocument: "after", runValidators: true }
   );
 
   if (!profile) {
@@ -127,28 +128,59 @@ export const attachResume = async (email, file) => {
     throw err;
   }
 
-  return profile;
+  return { profile, layoutAudit };
 };
 
 /**
- * Return resume metadata without the full extracted text
- * (keeps response payload small for list/dashboard views).
+ * Return resume metadata + ATS readability diagnostics without returning the
+ * entire raw extractedText body (keeps response payload lightweight).
  */
 export const getResumeMeta = async (email) => {
   const profile = await CandidateProfile.findOne(
     { email: email.toLowerCase() },
-    { "resume.originalName": 1, "resume.mimeType": 1, "resume.sizeBytes": 1, "resume.parsedMeta": 1, "resume.createdAt": 1 }
+    {
+      "resume.originalName": 1,
+      "resume.mimeType": 1,
+      "resume.sizeBytes": 1,
+      "resume.parsedMeta": 1,
+      "resume.extractedText": 1,
+      "resume.createdAt": 1,
+    }
   );
   if (!profile) {
     const err = new Error("Candidate profile not found.");
     err.statusCode = 404;
     throw err;
   }
-  if (!profile.resume) {
+  if (!profile.resume || !profile.resume.extractedText) {
     const err = new Error("No resume found for this profile.");
     err.statusCode = 404;
     throw err;
   }
-  return profile.resume;
+  const diagnostics = analyzeParsedResume(profile.resume.extractedText);
+  return {
+    originalName: profile.resume.originalName,
+    mimeType: profile.resume.mimeType,
+    sizeBytes: profile.resume.sizeBytes,
+    parsedMeta: profile.resume.parsedMeta,
+    diagnostics,
+  };
+};
+
+/**
+ * Removes the saved resume from a candidate's profile cleanly.
+ */
+export const removeResume = async (email) => {
+  const profile = await CandidateProfile.findOneAndUpdate(
+    { email: email.toLowerCase() },
+    { $unset: { resume: 1 } },
+    { returnDocument: "after" }
+  );
+  if (!profile) {
+    const err = new Error("Candidate profile not found.");
+    err.statusCode = 404;
+    throw err;
+  }
+  return profile;
 };
 

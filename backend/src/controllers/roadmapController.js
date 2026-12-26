@@ -7,6 +7,7 @@
 import {
   generateRoadmapSchema,
   updateMilestoneStatusSchema,
+  updateProjectProofSchema,
 } from "../utils/roadmapValidation.js";
 import * as roadmapService from "../services/roadmapService.js";
 
@@ -40,13 +41,16 @@ export const generateRoadmap = asyncHandler(async (req, res) => {
 
 export const getRoadmaps = asyncHandler(async (req, res) => {
   const { email } = req.params;
+  const includeArchived = req.query.includeArchived === "true";
 
   if (!email) {
     res.status(400);
     throw new Error("Candidate email parameter is required.");
   }
 
-  const roadmaps = await roadmapService.getRoadmapsForCandidate(email);
+  const roadmaps = await roadmapService.getRoadmapsForCandidate(email, {
+    includeArchived,
+  });
 
   res.status(200).json({
     success: true,
@@ -98,6 +102,48 @@ export const updateMilestone = asyncHandler(async (req, res) => {
     success: true,
     message: "Milestone status updated and progress recalculated successfully.",
     data: updatedRoadmap,
+  });
+});
+
+export const submitProjectProof = asyncHandler(async (req, res) => {
+  const { email, roadmapId, projectId } = req.params;
+
+  const parsed = updateProjectProofSchema.safeParse(req.body || {});
+  if (!parsed.success) {
+    res.status(400);
+    throw new Error(parsed.error.issues.map((i) => i.message).join(" | "));
+  }
+
+  const updatedRoadmap = await roadmapService.updateProjectProof(
+    email,
+    roadmapId,
+    projectId,
+    parsed.data
+  );
+
+  res.status(200).json({
+    success: true,
+    message: "Portfolio proof-of-work saved successfully.",
+    data: updatedRoadmap,
+  });
+});
+
+export const archiveRoadmap = asyncHandler(async (req, res) => {
+  const { email, roadmapId } = req.params;
+  const roadmap = await roadmapService.archiveRoadmapById(email, roadmapId);
+  res.status(200).json({
+    success: true,
+    message: "Roadmap archived successfully.",
+    data: roadmap,
+  });
+});
+
+export const deleteRoadmap = asyncHandler(async (req, res) => {
+  const { email, roadmapId } = req.params;
+  await roadmapService.deleteRoadmapById(email, roadmapId);
+  res.status(200).json({
+    success: true,
+    message: "Roadmap deleted permanently.",
   });
 });
 

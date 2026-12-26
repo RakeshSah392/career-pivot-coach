@@ -5,10 +5,19 @@ const FreeResourceSchema = new mongoose.Schema(
     title: { type: String, required: true, trim: true },
     type: {
       type: String,
-      enum: ["documentation", "hands_on", "tutorial", "specification"],
+      enum: ["documentation", "hands_on", "tutorial", "specification", "video", "project"],
       default: "documentation",
     },
     url: { type: String, required: true, trim: true },
+  },
+  { _id: false }
+);
+
+const ExampleProjectSchema = new mongoose.Schema(
+  {
+    title: { type: String, default: "", trim: true },
+    description: { type: String, default: "", trim: true },
+    referenceUrl: { type: String, default: "", trim: true },
   },
   { _id: false }
 );
@@ -18,11 +27,18 @@ const MilestoneSchema = new mongoose.Schema(
     weekNumber: { type: Number, required: true, min: 1 },
     title: { type: String, required: true, trim: true },
     focusSkills: { type: [String], required: true },
+    dependencies: { type: [String], default: [] },
+    estimatedHours: { type: Number, default: 6, min: 1, max: 60 },
     priority: {
       type: String,
       enum: ["HIGH", "MEDIUM", "LOW"],
       required: true,
     },
+    jdAlignment: { type: String, default: "", trim: true },
+    mentorNote: { type: String, default: "", trim: true },
+    productionTraps: { type: [String], default: [] },
+    interviewQuestions: { type: [String], default: [] },
+    exampleProject: { type: ExampleProjectSchema, default: null },
     learningObjectives: { type: [String], required: true },
     practicalExercises: { type: [String], required: true },
     freeResources: { type: [FreeResourceSchema], default: [] },
@@ -32,6 +48,9 @@ const MilestoneSchema = new mongoose.Schema(
       enum: ["pending", "in_progress", "completed"],
       default: "pending",
     },
+    proofLink: { type: String, trim: true, default: "" },
+    proofNotes: { type: String, trim: true, default: "" },
+    proofSubmittedAt: { type: Date, default: null },
     completedAt: { type: Date, default: null },
   },
   { _id: true, timestamps: true }
@@ -52,6 +71,10 @@ const PortfolioProjectSchema = new mongoose.Schema(
     suggestedFeatures: { type: [String], required: true },
     deliverables: { type: [String], required: true },
     completionCriteria: { type: [String], required: true },
+    resources: { type: [FreeResourceSchema], default: [] },
+    proofLink: { type: String, trim: true, default: "" },
+    proofNotes: { type: String, trim: true, default: "" },
+    proofSubmittedAt: { type: Date, default: null },
   },
   { _id: true }
 );
@@ -74,8 +97,24 @@ const LearningRoadmapSchema = new mongoose.Schema(
     analysisId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "SkillGapAnalysis",
-      required: true,
+      required: false,
+      default: null,
       index: true,
+    },
+    generationMode: {
+      type: String,
+      enum: ["analysis", "custom"],
+      default: "analysis",
+    },
+    experienceLevel: {
+      type: String,
+      enum: ["fresher", "intermediate", "mid", "senior"],
+      default: "intermediate",
+    },
+    techTrack: {
+      type: String,
+      default: "",
+      trim: true,
     },
     targetRole: {
       type: String,
@@ -92,6 +131,17 @@ const LearningRoadmapSchema = new mongoose.Schema(
       required: true,
       min: 1,
       max: 16,
+    },
+    hoursPerWeek: {
+      type: Number,
+      default: 8,
+      min: 2,
+      max: 40,
+    },
+    roleDomain: {
+      type: String,
+      default: "fullstack",
+      trim: true,
     },
     totalMilestones: {
       type: Number,
@@ -115,6 +165,15 @@ const LearningRoadmapSchema = new mongoose.Schema(
       enum: ["active", "completed", "archived"],
       default: "active",
       index: true,
+    },
+    mentorOpeningLetter: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    executionPlaybook: {
+      type: [String],
+      default: [],
     },
     milestones: {
       type: [MilestoneSchema],

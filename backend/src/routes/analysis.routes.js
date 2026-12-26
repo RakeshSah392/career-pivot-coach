@@ -17,6 +17,8 @@ import {
   runAnalysis,
   getAnalyses,
   getAnalysis,
+  archiveAnalysis,
+  deleteAnalysis,
 } from "../controllers/analysisController.js";
 
 const router = Router();
@@ -24,5 +26,7 @@ const router = Router();
 router.post("/:email/run", authenticate, requireVerifiedEmail, requireOwnership, runAnalysis);
 router.get("/:email", authenticate, requireVerifiedEmail, requireOwnership, getAnalyses);
 router.get("/:email/:analysisId", authenticate, requireVerifiedEmail, requireOwnership, getAnalysis);
+router.patch("/:email/:analysisId/archive", authenticate, requireVerifiedEmail, requireOwnership, archiveAnalysis);
+router.delete("/:email/:analysisId", authenticate, requireVerifiedEmail, requireOwnership, deleteAnalysis);
 
 export default router;

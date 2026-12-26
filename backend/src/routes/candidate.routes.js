@@ -20,6 +20,7 @@ import {
   updateProfile,
   uploadResume,
   getResumeMeta,
+  deleteResume,
 } from "../controllers/candidateController.js";
 
 const router = Router();
@@ -48,6 +49,13 @@ router.get(
   requireVerifiedEmail,
   requireOwnership,
   getResumeMeta
+);
+router.delete(
+  "/:email/resume",
+  authenticate,
+  requireVerifiedEmail,
+  requireOwnership,
+  deleteResume
 );
 
 export default router;

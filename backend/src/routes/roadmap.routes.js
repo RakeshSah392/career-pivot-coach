@@ -18,6 +18,9 @@ import {
   getRoadmaps,
   getRoadmap,
   updateMilestone,
+  submitProjectProof,
+  archiveRoadmap,
+  deleteRoadmap,
 } from "../controllers/roadmapController.js";
 
 const router = Router();
@@ -26,5 +29,8 @@ router.post("/:email/generate", authenticate, requireVerifiedEmail, requireOwner
 router.get("/:email", authenticate, requireVerifiedEmail, requireOwnership, getRoadmaps);
 router.get("/:email/:roadmapId", authenticate, requireVerifiedEmail, requireOwnership, getRoadmap);
 router.patch("/:email/:roadmapId/milestones/:milestoneId", authenticate, requireVerifiedEmail, requireOwnership, updateMilestone);
+router.patch("/:email/:roadmapId/projects/:projectId/proof", authenticate, requireVerifiedEmail, requireOwnership, submitProjectProof);
+router.patch("/:email/:roadmapId/archive", authenticate, requireVerifiedEmail, requireOwnership, archiveRoadmap);
+router.delete("/:email/:roadmapId", authenticate, requireVerifiedEmail, requireOwnership, deleteRoadmap);
 
 export default router;

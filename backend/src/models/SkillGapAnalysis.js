@@ -68,6 +68,34 @@ const AIInsightsSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const RedFlagSchema = new mongoose.Schema(
+  {
+    severity: { type: String, enum: ["HIGH", "MEDIUM", "LOW"], default: "LOW" },
+    code: { type: String, default: "", trim: true },
+    title: { type: String, required: true, trim: true },
+    detail: { type: String, default: "", trim: true },
+  },
+  { _id: false }
+);
+
+const RealityCheckSchema = new mongoose.Schema(
+  {
+    verdict: {
+      type: String,
+      enum: ["APPLY_NOW", "TAILOR_AND_APPLY", "UPSKILL_FIRST"],
+      default: "TAILOR_AND_APPLY",
+    },
+    verdictLabel: { type: String, default: "Tailor & Apply", trim: true },
+    summary: { type: String, default: "", trim: true },
+    roleDomain: { type: String, default: "fullstack", trim: true },
+    seniorityLabel: { type: String, default: "Mid-Level", trim: true },
+    requiredYears: { type: Number, default: null },
+    candidateYears: { type: Number, default: 0 },
+    redFlags: { type: [RedFlagSchema], default: [] },
+  },
+  { _id: false }
+);
+
 const SkillGapAnalysisSchema = new mongoose.Schema(
   {
     candidateId: {
@@ -139,6 +167,20 @@ const SkillGapAnalysisSchema = new mongoose.Schema(
     actionPlan: {
       type: [ActionItemSchema],
       default: [],
+    },
+    realityCheck: {
+      type: RealityCheckSchema,
+      default: null,
+    },
+    roleDomain: {
+      type: String,
+      default: "fullstack",
+      trim: true,
+    },
+    isArchived: {
+      type: Boolean,
+      default: false,
+      index: true,
     },
     aiInsights: {
       type: AIInsightsSchema,

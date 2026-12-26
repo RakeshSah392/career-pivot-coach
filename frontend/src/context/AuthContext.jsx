@@ -8,12 +8,14 @@ import {
   onAuthStateChanged,
 } from 'firebase/auth';
 import { auth, isFirebaseConfigured } from '../config/firebase.js';
-import { candidateApi } from '../api/client.js';
+import { authApi, candidateApi } from '../api/client.js';
+import { clearSwrCache } from '../utils/swrCache.js';
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
+  const [isEmailVerified, setIsEmailVerified] = useState(false);
   const [candidate, setCandidate] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -53,9 +55,13 @@ export const AuthProvider = ({ children }) => {
 
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       setUser(firebaseUser);
+      setIsEmailVerified(Boolean(firebaseUser?.emailVerified));
       if (firebaseUser) {
         try {
-          await fetchProfile(firebaseUser);
+          await Promise.all([
+            fetchProfile(firebaseUser),
+            authApi.createSession().catch(() => {}),
+          ]);
         } catch (err) {
           console.warn('[AuthContext] Initial profile sync failed:', err.message);
         }
@@ -81,7 +87,11 @@ export const AuthProvider = ({ children }) => {
       await credential.user.reload();
       const updatedUser = auth.currentUser;
       setUser(updatedUser);
-      const profile = await fetchProfile(updatedUser);
+      setIsEmailVerified(Boolean(updatedUser?.emailVerified));
+      const [profile] = await Promise.all([
+        fetchProfile(updatedUser),
+        authApi.createSession().catch(() => {}),
+      ]);
       return { user: updatedUser, candidate: profile };
     } catch (err) {
       const msg = mapFirebaseError(err);
@@ -135,12 +145,14 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = async () => {
+    await authApi.logout().catch(() => {});
     if (auth) {
       await signOut(auth);
     }
     setUser(null);
     setCandidate(null);
     setError(null);
+    clearSwrCache();
   };
 
   const resetPassword = async (email) => {
@@ -171,8 +183,33 @@ export const AuthProvider = ({ children }) => {
     if (!auth?.currentUser) return false;
     await auth.currentUser.reload();
     await auth.currentUser.getIdToken(true); // Force-refresh token to get updated email_verified claim
-    setUser({ ...auth.currentUser });
-    return Boolean(auth.currentUser.emailVerified);
+    // Keep the real Firebase User instance intact (never spread class instances)
+    const refreshed = auth.currentUser;
+    const verified = Boolean(refreshed.emailVerified);
+    setUser(refreshed);
+    setIsEmailVerified(verified);
+    if (verified) {
+      authApi.createSession().catch(() => {});
+    }
+    return verified;
+  };
+
+  /**
+   * Recovery helper for cases where Firebase Auth signup succeeded but MongoDB
+   * profile creation failed (prevents orphaned accounts).
+   */
+  const createProfileRetry = async (profileDetails) => {
+    if (!auth?.currentUser) {
+      throw new Error('No authenticated user found.');
+    }
+    const payload = {
+      ...profileDetails,
+      email: auth.currentUser.email.toLowerCase(),
+      firebaseUid: auth.currentUser.uid,
+    };
+    const res = await candidateApi.createProfile(payload);
+    setCandidate(res.data);
+    return res.data;
   };
 
   const refreshProfile = async () => {
@@ -191,7 +228,7 @@ export const AuthProvider = ({ children }) => {
         firebaseUid: user?.uid || candidate?.firebaseUid || '',
         isAuthenticated: Boolean(user),
         hasProfile: Boolean(candidate),
-        isEmailVerified: Boolean(user?.emailVerified),
+        isEmailVerified,
         isLoading,
         error,
         isFirebaseConfigured,
@@ -201,6 +238,7 @@ export const AuthProvider = ({ children }) => {
         resetPassword,
         resendVerificationEmail,
         checkVerificationStatus,
+        createProfileRetry,
         refreshProfile,
       }}
     >

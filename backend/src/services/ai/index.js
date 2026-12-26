@@ -5,23 +5,48 @@
  *
  * Architecture:
  * - Checks environment for active AI providers.
- * - When no external provider is configured (or when budget is ₹0), defaults
+ * - When no external provider is configured or consented, defaults
  *   seamlessly to the deterministic NLP baseline.
  * - Guarantees transparency: Never labels rule-based output as LLM-generated.
  */
 
+import { z } from "zod";
 import { evaluateSkillGaps } from "./skillGapEngine.js";
-import { isGeminiConfigured, generateGeminiInsights } from "./geminiAdapter.js";
+import {
+  isAnyAiProviderConfigured,
+  generateStructuredJson,
+  redactPersonalInformation,
+} from "./provider.js";
+
+const insightTransferableSkillSchema = z.object({
+  skill: z.string().trim().min(1).max(100),
+  sourceExperience: z.string().trim().min(1).max(250),
+  applicability: z.string().trim().default(""),
+});
+
+const insightResponseSchema = z.object({
+  comparisonSummary: z.string().trim().min(10).max(4000),
+  skillsExplanation: z.string().trim().default(""),
+  transferableSkills: z.array(insightTransferableSkillSchema).default([]),
+  tailoredRecommendations: z.array(z.string().trim()).default([]),
+  transitionAdvice: z.array(z.string().trim()).default([]),
+});
+
+const sanitizeTransferableSkills = (skills = [], resumeLower = "") => {
+  const resumeTokens = new Set(resumeLower.match(/[a-z0-9_-]{3,}/g) || []);
+  return skills
+    .filter((item) => {
+      if (!item || typeof item.skill !== "string" || typeof item.sourceExperience !== "string") {
+        return false;
+      }
+      const expTokens = item.sourceExperience.toLowerCase().match(/[a-z0-9_-]{3,}/g) || [];
+      return expTokens.length === 0 || expTokens.some((t) => resumeTokens.has(t));
+    })
+    .slice(0, 6);
+};
 
 /**
  * Standard interface for running skill gap analysis on a candidate profile.
- *
- * @param {object} params
- * @param {object} params.candidateProfile - CandidateProfile document from Mongoose
- * @param {string} params.jobTitle - Target job title
- * @param {string} params.jobDescription - Full job description text
- * @param {string} [params.targetCompany=""] - Optional company name
- * @returns {Promise<object>} Analysis results matching SkillGapAnalysis model
  */
 export const runAnalysis = async ({
   candidateProfile,
@@ -40,37 +65,82 @@ export const runAnalysis = async ({
     throw err;
   }
 
-  // 1. Authoritative baseline: Deterministic NLP extraction and scoring
+  // 1. Authoritative baseline: Deterministic NLP extraction, verbatim grounding & reality check
   const analysisResult = evaluateSkillGaps({
     resumeText,
     declaredSkills: candidateProfile.skills || [],
     jobTitle,
     jobDescription,
     targetCompany,
+    yearsOfExperience: candidateProfile.yearsOfExperience || 0,
   });
 
-  // 2. Privacy-Guarded AI Processing:
-  // Requires EXPLICIT candidate consent. If consent is false/missing, resume content
-  // is NEVER transmitted to external AI endpoints.
+  // 2. Privacy-Guarded AI Processing via unified provider (retries, timeouts, caching, token logs)
   let aiInsights = null;
-  if (consentToAiProcessing && isGeminiConfigured()) {
-    aiInsights = await generateGeminiInsights({
-      candidateName: candidateProfile.fullName || "",
-      resumeText,
-      jobTitle,
-      jobDescription,
-      baselineAnalysis: analysisResult,
+  if (consentToAiProcessing && isAnyAiProviderConfigured()) {
+    const anonymizedResume = redactPersonalInformation(resumeText, candidateProfile.fullName || "");
+    const demonstrated = analysisResult.skillEvaluations
+      .filter((s) => s.status === "demonstrated")
+      .map((s) => `${s.skill} (Evidence: "${s.evidence || ""}")`);
+    const partial = analysisResult.skillEvaluations
+      .filter((s) => s.status === "partial")
+      .map((s) => s.skill);
+    const missing = analysisResult.skillEvaluations
+      .filter((s) => s.status === "missing_evidence")
+      .map((s) => s.skill);
+
+    const systemInstruction = `You are a Principal Career Transition Architect and Senior Technical Recruiter.
+Ground ALL claims strictly on the anonymized resume text provided. Never hallucinate employers, degrees, certifications, or technologies.
+Output MUST be valid JSON matching the exact requested schema.`;
+
+    const userPrompt = `TARGET ROLE: ${jobTitle} (Domain: ${analysisResult.roleDomain})
+TARGET JOB DESCRIPTION:
+${jobDescription.slice(0, 2800)}
+
+CANDIDATE ANONYMIZED RESUME TEXT:
+${anonymizedResume.slice(0, 4200)}
+
+DETERMINISTIC SKILL CLASSIFICATION:
+- Demonstrated (${demonstrated.length}): ${demonstrated.slice(0, 15).join(", ") || "None"}
+- Partial (${partial.length}): ${partial.slice(0, 10).join(", ") || "None"}
+- Missing Evidence (${missing.length}): ${missing.slice(0, 15).join(", ") || "None"}
+- Match Score: ${analysisResult.summary.matchScore}% (${analysisResult.summary.readinessLevel})
+- Reality Check Verdict: ${analysisResult.realityCheck?.verdictLabel || "N/A"}
+
+Return JSON:
+{
+  "comparisonSummary": "1-2 paragraphs evaluating the candidate's fit and primary competency bridge for ${jobTitle}.",
+  "skillsExplanation": "Concise explanation of how verified strengths map to job requirements and which gaps need proof-of-work.",
+  "transferableSkills": [{ "skill": "...", "sourceExperience": "Exact role/project from resume", "applicability": "..." }],
+  "tailoredRecommendations": ["Concrete resume bullet upgrade", "Concrete proof-of-work project"],
+  "transitionAdvice": ["Actionable positioning or interview tip"]
+}`;
+
+    const aiRes = await generateStructuredJson({
+      task: "skill_gap_insights",
+      systemInstruction,
+      userPrompt,
+      schema: insightResponseSchema,
+      temperature: 0.2,
     });
 
-    if (aiInsights) {
+    if (aiRes) {
+      aiInsights = {
+        ...aiRes.data,
+        transferableSkills: sanitizeTransferableSkills(
+          aiRes.data.transferableSkills,
+          resumeText.toLowerCase()
+        ),
+        modelUsed: aiRes.model,
+        generatedAt: new Date(),
+      };
       analysisResult.metadata = {
-        engine: `${aiInsights.modelUsed} + deterministic-nlp-grounding`,
+        engine: `${aiRes.model} + deterministic-nlp-grounding`,
         isAiGenerated: true,
-        transparencyNotice:
-          "Enhanced with Google Gemini contextual analysis, strictly grounded against verified resume text and deterministic evidence matching.",
+        transparencyNotice: `Enhanced with ${aiRes.provider} (${aiRes.model}) contextual analysis${aiRes.cached ? " [cached]" : ""}, strictly grounded against verbatim resume quotes.`,
       };
     }
-  } else if (!consentToAiProcessing && isGeminiConfigured()) {
+  } else if (!consentToAiProcessing && isAnyAiProviderConfigured()) {
     analysisResult.metadata.transparencyNotice +=
       " Note: External AI processing was skipped because explicit candidate privacy consent was not provided.";
   }

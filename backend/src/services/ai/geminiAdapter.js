@@ -4,7 +4,7 @@
  * Official REST API Provider Adapter for Google Gemini Developer API.
  *
  * Architecture & Privacy Principles:
- * - Direct REST API integration (zero external npm client dependencies, ₹0 budget).
+ * - Direct REST API integration (lightweight, zero external SDK dependencies).
  * - Target models: gemini-2.5-flash, gemini-1.5-flash, gemini-2.0-flash (free-tier supported).
  * - Privacy Hardening: Redacts emails, phone numbers, URLs, and candidate names before transmitting.
  * - Zero Credential Leaks: Never exposes API keys in logs, errors, responses, or client payloads.
@@ -15,17 +15,22 @@
  *   seamlessly serves deterministic baseline evaluations without failing user requests.
  */
 
+import crypto from "crypto";
 import { z } from "zod";
 
 const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta";
 const REQUEST_TIMEOUT_MS = 12000;
 
-// In-memory cache for model verification to minimize API calls
+// In-memory cache for model verification to minimize API calls.
+// Stores a SHA-256 hash of the API key rather than the raw secret.
 let modelVerificationCache = {
   keyHash: null,
   verifiedModel: null,
   lastChecked: 0,
 };
+
+const hashApiKey = (key = "") =>
+  crypto.createHash("sha256").update(key.trim()).digest("hex");
 
 // Strict output schema for AI-generated response
 const geminiTransferableSkillSchema = z.object({
@@ -97,7 +102,7 @@ export const isGeminiConfigured = () => {
  */
 export const verifyGeminiModel = async (
   apiKey = process.env.GEMINI_API_KEY,
-  requestedModel = process.env.GEMINI_MODEL || "gemini-3.5-flash"
+  requestedModel = process.env.GEMINI_MODEL || "gemini-2.5-flash"
 ) => {
   if (!apiKey || apiKey.trim().length === 0) {
     return { verified: false, activeModel: requestedModel, reason: "GEMINI_API_KEY is not configured" };
@@ -105,10 +110,11 @@ export const verifyGeminiModel = async (
 
   const now = Date.now();
   const normalizedRequested = requestedModel.replace(/^models\//, "");
+  const keyHash = hashApiKey(apiKey);
 
   // Return cached verification if checked within the last 5 minutes
   if (
-    modelVerificationCache.keyHash === apiKey &&
+    modelVerificationCache.keyHash === keyHash &&
     modelVerificationCache.verifiedModel &&
     now - modelVerificationCache.lastChecked < 5 * 60 * 1000
   ) {
@@ -141,15 +147,20 @@ export const verifyGeminiModel = async (
 
     if (directMatch) {
       modelVerificationCache = {
-        keyHash: apiKey,
+        keyHash,
         verifiedModel: normalizedRequested,
         lastChecked: now,
       };
       return { verified: true, activeModel: normalizedRequested };
     }
 
-    // Fallback order: find any available flash model supporting generateContent
-    const preferredFallbacks = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash"];
+    // Fallback order: pick the newest verified flash model supporting generateContent
+    const preferredFallbacks = [
+      "gemini-2.5-flash",
+      "gemini-2.5-flash-lite",
+      "gemini-2.0-flash",
+      "gemini-1.5-flash",
+    ];
     for (const fb of preferredFallbacks) {
       const fbMatch = availableModels.find(
         (m) =>
@@ -160,7 +171,7 @@ export const verifyGeminiModel = async (
       if (fbMatch) {
         console.log(`[Gemini Adapter] Requested model "${normalizedRequested}" redirected to verified free-tier "${fb}".`);
         modelVerificationCache = {
-          keyHash: apiKey,
+          keyHash,
           verifiedModel: fb,
           lastChecked: now,
         };
@@ -245,7 +256,7 @@ export const generateGeminiInsights = async ({
   }
 
   // 1. Verify model availability
-  const requestedModel = process.env.GEMINI_MODEL || "gemini-3.5-flash";
+  const requestedModel = process.env.GEMINI_MODEL || "gemini-2.5-flash";
   const { verified, activeModel } = await verifyGeminiModel(apiKey, requestedModel);
 
   if (!verified) {
@@ -327,9 +338,13 @@ TASK: Return a JSON object with this exact structure:
     },
   };
 
-  const candidateModels = [activeModel, "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.6-flash"].filter(
-    (m, idx, arr) => Boolean(m) && arr.indexOf(m) === idx
-  );
+  const candidateModels = [
+    activeModel,
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-2.0-flash",
+    "gemini-1.5-flash",
+  ].filter((m, idx, arr) => Boolean(m) && arr.indexOf(m) === idx);
 
   for (const modelToTry of candidateModels) {
     try {

@@ -11,10 +11,27 @@
  */
 
 import { extractResumeIntelligence } from "./resumeAnalyzer.js";
-import { parseJobDescription } from "./jobParser.js";
+import { parseJobDescription, evaluateJdRealityCheck } from "./jobParser.js";
 
 /**
- * Computes skill evaluations, gap priorities, and transparent readiness scoring.
+ * Verifies that an evidence quote actually appears (normalized) inside the resume text.
+ * Guarantees zero hallucinated quotes.
+ */
+const verifyEvidenceQuote = (quote, resumeText = "") => {
+  if (!quote || typeof quote !== "string") return null;
+  const trimmed = quote.trim();
+  if (!trimmed) return null;
+
+  const normalize = (s) => s.toLowerCase().replace(/\s+/g, " ").trim();
+  const normResume = normalize(resumeText);
+  const normQuote = normalize(trimmed.replace(/^[."'\u2026]+|[."'\u2026]+$/g, ""));
+
+  if (!normQuote || normQuote.length < 3) return null;
+  return normResume.includes(normQuote) ? trimmed : null;
+};
+
+/**
+ * Computes skill evaluations, gap priorities, JD reality check, and transparent readiness scoring.
  *
  * @param {object} params
  * @param {string} params.resumeText
@@ -22,6 +39,7 @@ import { parseJobDescription } from "./jobParser.js";
  * @param {string} params.jobTitle
  * @param {string} params.jobDescription
  * @param {string} [params.targetCompany=""]
+ * @param {number} [params.yearsOfExperience=0]
  * @returns {object} Comprehensive analysis payload ready for persistence
  */
 export const evaluateSkillGaps = ({
@@ -30,8 +48,9 @@ export const evaluateSkillGaps = ({
   jobTitle,
   jobDescription,
   targetCompany = "",
+  yearsOfExperience = 0,
 }) => {
-  // 1. Parse job requirements
+  // 1. Parse job requirements (with caching + role domain/seniority detection)
   const parsedJob = parseJobDescription(jobTitle, jobDescription);
 
   // 2. Extract resume intelligence & evidence map
@@ -55,17 +74,22 @@ export const evaluateSkillGaps = ({
     let gapPriority = "HIGH";
     let reasoning = "";
 
-    if (found && found.status === "demonstrated") {
+    const verifiedQuote =
+      found && found.status === "demonstrated"
+        ? verifyEvidenceQuote(found.evidence, resumeText)
+        : null;
+
+    if (found && found.status === "demonstrated" && verifiedQuote) {
       status = "demonstrated";
-      evidence = found.evidence;
+      evidence = verifiedQuote;
       gapPriority = "NONE";
-      reasoning = `Demonstrated with evidence in resume: "${found.evidence}"`;
-    } else if (found && found.status === "partial") {
+      reasoning = `Demonstrated with verbatim resume evidence: "${verifiedQuote}"`;
+    } else if (found && (found.status === "partial" || found.status === "demonstrated")) {
       status = "partial";
       evidence = null;
       gapPriority = importance === "required" ? "MEDIUM" : "LOW";
       reasoning =
-        "Skill is declared on candidate profile, but specific project or experience context was not evidenced in resume text.";
+        "Skill is declared or mentioned briefly, but a concrete verbatim project quote was not evidenced in the resume text.";
     } else {
       status = "missing_evidence";
       evidence = null;
@@ -171,9 +195,20 @@ export const evaluateSkillGaps = ({
       return order[a.priority] - order[b.priority];
     });
 
+  const highPriorityGapCount = evaluations.filter((e) => e.gapPriority === "HIGH").length;
+
+  // 6. JD Red-Flag & Fit Reality Check
+  const realityCheck = evaluateJdRealityCheck({
+    parsedJob,
+    candidateYears: yearsOfExperience,
+    matchScore,
+    highPriorityGapCount,
+  });
+
   return {
     targetRole: jobTitle,
     targetCompany,
+    roleDomain: parsedJob.roleDomain || "fullstack",
     jobDescriptionRaw: jobDescription,
     jobRequirements: {
       requiredSkills: parsedJob.requiredSkills,
@@ -193,11 +228,12 @@ export const evaluateSkillGaps = ({
     keyStrengths,
     priorityGaps,
     actionPlan,
+    realityCheck,
     metadata: {
       engine: "deterministic-nlp-baseline",
       isAiGenerated: false,
       transparencyNotice:
-        "Analysis derived deterministically via rule-based semantic NLP extraction. No remote LLM was invoked.",
+        "Analysis derived deterministically via rule-based semantic NLP extraction with verbatim quote grounding. No remote LLM was invoked.",
     },
   };
 };

@@ -127,17 +127,17 @@ export const AuthPage = () => {
   return (
     <div className="max-w-md mx-auto py-12 px-4">
       <div className="text-center mb-8">
-        <div className="w-12 h-12 rounded-2xl bg-indigo-600 flex items-center justify-center text-white mx-auto mb-4 shadow-lg shadow-indigo-600/30">
+        <div className="w-12 h-12 rounded-2xl bg-indigo-600 flex items-center justify-center text-slate-900 dark:text-white mx-auto mb-4 shadow-lg shadow-indigo-600/30">
           <Compass className="w-6 h-6" />
         </div>
-        <h1 className="text-2xl font-bold text-white tracking-tight">
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
           {mode === 'login'
             ? 'Sign In to Your Workspace'
             : mode === 'register'
             ? 'Create Candidate Profile'
             : 'Reset Account Password'}
         </h1>
-        <p className="text-xs text-slate-400 mt-2">
+        <p className="text-xs text-slate-600 dark:text-slate-400 mt-2">
           {mode === 'login'
             ? 'Access your saved resume, skill gaps, roadmaps, and interview history.'
             : mode === 'register'
@@ -148,14 +148,14 @@ export const AuthPage = () => {
 
       <Card>
         {/* Mode Selector Tabs */}
-        <div className="flex bg-slate-950 p-1 rounded-xl mb-6 border border-slate-800">
+        <div className="flex bg-slate-100 dark:bg-slate-950 p-1 rounded-xl mb-6 border border-slate-200 dark:border-slate-800">
           <button
             type="button"
             onClick={() => switchMode('register')}
-            className={`flex-1 py-2 text-xs font-medium rounded-lg transition-all ${
+            className={`flex-1 py-2 text-xs font-medium rounded-lg transition-all cursor-pointer ${
               mode === 'register'
                 ? 'bg-indigo-600 text-white shadow-sm'
-                : 'text-slate-400 hover:text-white'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             New Candidate
@@ -163,10 +163,10 @@ export const AuthPage = () => {
           <button
             type="button"
             onClick={() => switchMode('login')}
-            className={`flex-1 py-2 text-xs font-medium rounded-lg transition-all ${
+            className={`flex-1 py-2 text-xs font-medium rounded-lg transition-all cursor-pointer ${
               mode === 'login'
                 ? 'bg-indigo-600 text-white shadow-sm'
-                : 'text-slate-400 hover:text-white'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             Sign In
@@ -202,8 +202,8 @@ export const AuthPage = () => {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-              Candidate Email <span className="text-rose-400">*</span>
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              Candidate Email <span className="text-rose-600 dark:text-rose-400">*</span>
             </label>
             <input
               type="email"
@@ -211,21 +211,21 @@ export const AuthPage = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="e.g. alex@example.com"
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
+              className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
             />
           </div>
 
           {mode !== 'reset' && (
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-semibold text-slate-300">
-                  Password <span className="text-rose-400">*</span>
+                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  Password <span className="text-rose-600 dark:text-rose-400">*</span>
                 </label>
                 {mode === 'login' && (
                   <button
                     type="button"
                     onClick={() => switchMode('reset')}
-                    className="text-[11px] text-indigo-400 hover:text-indigo-300"
+                    className="text-[11px] text-indigo-600 dark:text-indigo-400 hover:text-indigo-300"
                   >
                     Forgot password?
                   </button>
@@ -238,7 +238,7 @@ export const AuthPage = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="•••••••• (min 6 characters)"
-                className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
+                className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
               />
             </div>
           )}
@@ -246,8 +246,8 @@ export const AuthPage = () => {
           {mode === 'register' && (
             <>
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                  Confirm Password <span className="text-rose-400">*</span>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Confirm Password <span className="text-rose-600 dark:text-rose-400">*</span>
                 </label>
                 <input
                   type="password"
@@ -256,13 +256,13 @@ export const AuthPage = () => {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Repeat your password"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
+                  className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                  Full Name <span className="text-rose-400">*</span>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Full Name <span className="text-rose-600 dark:text-rose-400">*</span>
                 </label>
                 <input
                   type="text"
@@ -270,13 +270,13 @@ export const AuthPage = () => {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="e.g. Alex Chen"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
+                  className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                     Current Title
                   </label>
                   <input
@@ -284,11 +284,11 @@ export const AuthPage = () => {
                     value={currentTitle}
                     onChange={(e) => setCurrentTitle(e.target.value)}
                     placeholder="Full Stack Engineer"
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
+                    className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                     Years of Exp.
                   </label>
                   <input
@@ -297,13 +297,13 @@ export const AuthPage = () => {
                     max="50"
                     value={yearsOfExperience}
                     onChange={(e) => setYearsOfExperience(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
+                    className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                   Target Pivot Role
                 </label>
                 <input
@@ -311,12 +311,12 @@ export const AuthPage = () => {
                   value={targetRole}
                   onChange={(e) => setTargetRole(e.target.value)}
                   placeholder="Senior Cloud Platform Architect"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
+                  className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                   Declared Skills <span className="text-slate-500 font-normal">(comma-separated)</span>
                 </label>
                 <input
@@ -324,7 +324,7 @@ export const AuthPage = () => {
                   value={skillsText}
                   onChange={(e) => setSkillsText(e.target.value)}
                   placeholder="Node.js, Express, React, MongoDB"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
+                  className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
                 />
                 <span className="text-[11px] text-slate-500 mt-1 block">
                   Skills declared in your profile will be classified as Partial until evidenced in resume text.
@@ -360,7 +360,7 @@ export const AuthPage = () => {
               <button
                 type="button"
                 onClick={() => switchMode('login')}
-                className="text-xs text-indigo-400 hover:text-indigo-300 font-medium"
+                className="text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-300 font-medium"
               >
                 &larr; Back to Sign In
               </button>

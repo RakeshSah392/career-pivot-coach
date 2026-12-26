@@ -29,6 +29,17 @@ const SocialLinksSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const PivotTargetSchema = new mongoose.Schema(
+  {
+    label:          { type: String, required: true, trim: true, maxlength: 80 },
+    targetRole:     { type: String, required: true, trim: true, maxlength: 120 },
+    targetIndustry: { type: String, trim: true, default: "", maxlength: 120 },
+    hoursPerWeek:   { type: Number, min: 2, max: 40, default: 8 },
+    targetWeeks:    { type: Number, min: 1, max: 16, default: 8 },
+  },
+  { _id: true, timestamps: true }
+);
+
 // ─── Root schema ─────────────────────────────────────────────────────────────
 
 const CandidateProfileSchema = new mongoose.Schema(
@@ -66,6 +77,10 @@ const CandidateProfileSchema = new mongoose.Schema(
       // Limit array noise — front-end should send de-duped, trimmed strings.
     },
     socialLinks: { type: SocialLinksSchema, default: () => ({}) },
+
+    // Multi-target switcher: track multiple pivot goals cleanly without overwriting history.
+    pivotTargets: { type: [PivotTargetSchema], default: [] },
+    activeTargetId: { type: String, default: null, trim: true },
 
     // A candidate may upload one resume at a time; replace-on-upload semantics.
     resume: { type: ResumeSchema, default: null },

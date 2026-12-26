@@ -6,13 +6,13 @@ export const createProfileSchema = z.object({
   firebaseUid: z.string().trim().min(1, "Firebase UID cannot be empty.").optional(),
 
   email: z
-    .string({ required_error: "Email is required." })
+    .string({ error: "Email is required." })
     .email("Invalid email format.")
     .toLowerCase()
     .trim(),
 
   fullName: z
-    .string({ required_error: "Full name is required." })
+    .string({ error: "Full name is required." })
     .min(1, "Full name cannot be empty.")
     .max(120, "Name may not exceed 120 characters.")
     .trim(),
@@ -78,5 +78,21 @@ export const updateProfileSchema = z.object({
       portfolio: z.string().url("Invalid portfolio URL.").optional().or(z.literal("")),
     })
     .optional(),
+
+  pivotTargets: z
+    .array(
+      z.object({
+        _id: z.string().optional(),
+        label: z.string().trim().min(1).max(80),
+        targetRole: z.string().trim().min(1).max(120),
+        targetIndustry: z.string().trim().max(120).optional().default(""),
+        hoursPerWeek: z.number().int().min(2).max(40).optional().default(8),
+        targetWeeks: z.number().int().min(1).max(16).optional().default(8),
+      })
+    )
+    .max(10, "You can track up to 10 pivot targets.")
+    .optional(),
+
+  activeTargetId: z.string().trim().nullable().optional(),
 });
 

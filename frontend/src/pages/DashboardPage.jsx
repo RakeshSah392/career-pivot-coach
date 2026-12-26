@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   FileText,
@@ -8,95 +8,114 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock,
-  Sparkles,
   AlertCircle,
-  TrendingUp,
-  Cpu,
-  Layers,
-  ChevronRight,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { analysisApi, roadmapApi, interviewApi } from '../api/client.js';
-import { Card, Badge, Button, ProgressBar, LoadingSpinner, Alert } from '../components/UI.jsx';
+import { getCachedSwr, setCachedSwr } from '../utils/swrCache.js';
+import { Card, Badge, Button, ProgressBar, DashboardSkeleton, AnimatedNumber } from '../components/UI.jsx';
 
 export const DashboardPage = () => {
   const { candidate, email, refreshProfile } = useAuth();
+  const swrKey = email ? `dashboard:${email.toLowerCase()}` : null;
+  const initialCached = swrKey ? getCachedSwr(swrKey) : null;
 
-  const [loading, setLoading] = useState(true);
-  const [latestAnalysis, setLatestAnalysis] = useState(null);
-  const [latestRoadmap, setLatestRoadmap] = useState(null);
-  const [latestInterview, setLatestInterview] = useState(null);
+  const [loading, setLoading] = useState(!candidate && !initialCached);
+  const [latestAnalysis, setLatestAnalysis] = useState(initialCached?.latestAnalysis || null);
+  const [latestRoadmap, setLatestRoadmap] = useState(initialCached?.latestRoadmap || null);
+  const [latestInterview, setLatestInterview] = useState(initialCached?.latestInterview || null);
+  const hasLoadedRef = useRef(Boolean(initialCached));
 
   useEffect(() => {
+    let cancelled = false;
+
     const loadDashboardData = async () => {
       if (!email) return;
-      setLoading(true);
-      try {
-        await refreshProfile();
-
-        // 1. Fetch latest analysis
-        try {
-          const aRes = await analysisApi.getAnalyses(email);
-          if (aRes?.data?.length > 0) {
-            setLatestAnalysis(aRes.data[0]);
-          }
-        } catch (e) {
-          console.warn('Analysis load warning:', e.message);
-        }
-
-        // 2. Fetch latest roadmap
-        try {
-          const rRes = await roadmapApi.getRoadmaps(email);
-          if (rRes?.data?.length > 0) {
-            setLatestRoadmap(rRes.data[0]);
-          }
-        } catch (e) {
-          console.warn('Roadmap load warning:', e.message);
-        }
-
-        // 3. Fetch latest mock interview
-        try {
-          const iRes = await interviewApi.getSessions(email);
-          if (iRes?.data?.length > 0) {
-            setLatestInterview(iRes.data[0]);
-          }
-        } catch (e) {
-          console.warn('Interview load warning:', e.message);
-        }
-      } finally {
+      const cached = swrKey ? getCachedSwr(swrKey) : null;
+      if (cached && !hasLoadedRef.current) {
+        setLatestAnalysis(cached.latestAnalysis || null);
+        setLatestRoadmap(cached.latestRoadmap || null);
+        setLatestInterview(cached.latestInterview || null);
         setLoading(false);
+        hasLoadedRef.current = true;
+      }
+      // Only show full-page spinner on the very first empty load; subsequent
+      // visits/refreshes sync silently in the background to prevent flicker.
+      if (!hasLoadedRef.current && !candidate && !cached) {
+        setLoading(true);
+      }
+
+      try {
+        // Run independent dashboard requests in parallel so UI updates swiftly
+        const [, aRes, rRes, iRes] = await Promise.all([
+          refreshProfile().catch((e) => console.warn('Profile refresh warning:', e.message)),
+          analysisApi.getAnalyses(email).catch((e) => {
+            console.warn('Analysis load warning:', e.message);
+            return null;
+          }),
+          roadmapApi.getRoadmaps(email).catch((e) => {
+            console.warn('Roadmap load warning:', e.message);
+            return null;
+          }),
+          interviewApi.getSessions(email).catch((e) => {
+            console.warn('Interview load warning:', e.message);
+            return null;
+          }),
+        ]);
+
+        if (cancelled) return;
+        const nextAnalysis = aRes?.data?.length > 0 ? aRes.data[0] : null;
+        const nextRoadmap = rRes?.data?.length > 0 ? rRes.data[0] : null;
+        const nextInterview = iRes?.data?.length > 0 ? iRes.data[0] : null;
+
+        if (nextAnalysis) setLatestAnalysis(nextAnalysis);
+        if (nextRoadmap) setLatestRoadmap(nextRoadmap);
+        if (nextInterview) setLatestInterview(nextInterview);
+        if (swrKey && (nextAnalysis || nextRoadmap || nextInterview)) {
+          setCachedSwr(swrKey, {
+            latestAnalysis: nextAnalysis || cached?.latestAnalysis || null,
+            latestRoadmap: nextRoadmap || cached?.latestRoadmap || null,
+            latestInterview: nextInterview || cached?.latestInterview || null,
+          });
+        }
+        hasLoadedRef.current = true;
+      } finally {
+        if (!cancelled) setLoading(false);
       }
     };
 
     loadDashboardData();
-  }, [email]);
+    return () => {
+      cancelled = true;
+    };
+  }, [email, refreshProfile]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const hasResume = !!candidate?.resume?.extractedText;
 
   if (loading) {
-    return <LoadingSpinner label="Loading candidate command center..." size="lg" />;
+    return <DashboardSkeleton />;
   }
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto py-4">
       {/* Welcome Banner */}
-      <div className="relative border border-slate-800 bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950/40 rounded-2xl p-5 sm:p-6 md:p-8 overflow-hidden shadow-xl">
+      <div className="relative border border-slate-200 dark:border-slate-800 bg-gradient-to-r from-white via-indigo-50/40 to-indigo-100/50 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/40 rounded-2xl p-5 sm:p-6 md:p-8 overflow-hidden shadow-sm dark:shadow-xl">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2 mb-2 flex-wrap">
-              <span className="text-xs font-semibold text-indigo-400 uppercase tracking-wider">
+              <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
                 Candidate Workspace
               </span>
               <Badge variant="purple">{candidate?.currentTitle || 'Engineer'}</Badge>
             </div>
-            <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-white tracking-tight break-words">
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight break-words">
               Welcome back, {candidate?.fullName}!
             </h1>
-            <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-xl leading-relaxed">
               Target Pivot:{' '}
-              <span className="text-slate-200 font-semibold">{candidate?.targetRole || 'Principal Cloud Architect'}</span>{' '}
+              <span className="text-slate-900 dark:text-slate-200 font-semibold">{candidate?.targetRole || 'Not set yet'}</span>{' '}
               • Experience:{' '}
-              <span className="text-slate-200 font-semibold">{candidate?.yearsOfExperience || 0} years</span>
+              <span className="text-slate-900 dark:text-slate-200 font-semibold">{candidate?.yearsOfExperience || 0} years</span>
             </p>
           </div>
 
@@ -135,36 +154,41 @@ export const DashboardPage = () => {
 
       {/* Pipeline Status Stepper */}
       <Card>
-        <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-4">
+        <h3 className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-4">
           Pivot Readiness Pipeline
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
           {/* Step 1: Profile */}
-          <div className="p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/5 flex items-start gap-3">
-            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
-            <div>
-              <div className="text-xs font-semibold text-slate-200">1. Profile Active</div>
-              <div className="text-[11px] text-slate-400">{candidate?.email}</div>
+          <div className="p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/5 flex items-start gap-3 min-w-0">
+            <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+            <div className="min-w-0 flex-1">
+              <div className="text-xs font-semibold text-slate-900 dark:text-slate-200">1. Profile Active</div>
+              <div
+                title={candidate?.email}
+                className="text-[11px] text-slate-600 dark:text-slate-400 truncate"
+              >
+                {candidate?.email}
+              </div>
             </div>
           </div>
 
           {/* Step 2: Resume */}
           <Link
             to="/resume"
-            className={`p-3.5 rounded-xl border transition-all flex items-start gap-3 ${
+            className={`p-3.5 rounded-xl border transition-all flex items-start gap-3 min-w-0 ${
               hasResume
                 ? 'border-emerald-500/30 bg-emerald-500/5 hover:border-emerald-500/50'
-                : 'border-slate-800 bg-slate-900/60 hover:border-slate-700'
+                : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 hover:border-slate-300 dark:hover:border-slate-700'
             }`}
           >
             {hasResume ? (
-              <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
             ) : (
-              <Clock className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+              <Clock className="w-5 h-5 text-amber-500 dark:text-amber-400 shrink-0 mt-0.5" />
             )}
-            <div>
-              <div className="text-xs font-semibold text-slate-200">2. Resume Parsed</div>
-              <div className="text-[11px] text-slate-400">
+            <div className="min-w-0 flex-1">
+              <div className="text-xs font-semibold text-slate-900 dark:text-slate-200">2. Resume Parsed</div>
+              <div className="text-[11px] text-slate-600 dark:text-slate-400 truncate">
                 {hasResume ? `${candidate.resume.parsedMeta?.wordCount || 0} words` : 'Pending Upload'}
               </div>
             </div>
@@ -173,20 +197,20 @@ export const DashboardPage = () => {
           {/* Step 3: Analysis */}
           <Link
             to="/analysis"
-            className={`p-3.5 rounded-xl border transition-all flex items-start gap-3 ${
+            className={`p-3.5 rounded-xl border transition-all flex items-start gap-3 min-w-0 ${
               latestAnalysis
                 ? 'border-emerald-500/30 bg-emerald-500/5 hover:border-emerald-500/50'
-                : 'border-slate-800 bg-slate-900/60 hover:border-slate-700'
+                : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 hover:border-slate-300 dark:hover:border-slate-700'
             }`}
           >
             {latestAnalysis ? (
-              <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
             ) : (
-              <Clock className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+              <Clock className="w-5 h-5 text-amber-500 dark:text-amber-400 shrink-0 mt-0.5" />
             )}
-            <div>
-              <div className="text-xs font-semibold text-slate-200">3. Skill Gap</div>
-              <div className="text-[11px] text-slate-400">
+            <div className="min-w-0 flex-1">
+              <div className="text-xs font-semibold text-slate-900 dark:text-slate-200">3. Skill Gap</div>
+              <div className="text-[11px] text-slate-600 dark:text-slate-400 truncate">
                 {latestAnalysis ? `${latestAnalysis.summary.matchScore}% Match` : 'Not run yet'}
               </div>
             </div>
@@ -195,20 +219,20 @@ export const DashboardPage = () => {
           {/* Step 4: Roadmap */}
           <Link
             to="/roadmap"
-            className={`p-3.5 rounded-xl border transition-all flex items-start gap-3 ${
+            className={`p-3.5 rounded-xl border transition-all flex items-start gap-3 min-w-0 ${
               latestRoadmap
                 ? 'border-emerald-500/30 bg-emerald-500/5 hover:border-emerald-500/50'
-                : 'border-slate-800 bg-slate-900/60 hover:border-slate-700'
+                : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 hover:border-slate-300 dark:hover:border-slate-700'
             }`}
           >
             {latestRoadmap ? (
-              <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
             ) : (
-              <Clock className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+              <Clock className="w-5 h-5 text-amber-500 dark:text-amber-400 shrink-0 mt-0.5" />
             )}
-            <div>
-              <div className="text-xs font-semibold text-slate-200">4. Roadmap</div>
-              <div className="text-[11px] text-slate-400">
+            <div className="min-w-0 flex-1">
+              <div className="text-xs font-semibold text-slate-900 dark:text-slate-200">4. Roadmap</div>
+              <div className="text-[11px] text-slate-600 dark:text-slate-400 truncate">
                 {latestRoadmap ? `${latestRoadmap.progressPercentage}% Complete` : 'Pending Generation'}
               </div>
             </div>
@@ -217,20 +241,20 @@ export const DashboardPage = () => {
           {/* Step 5: Mock Interview */}
           <Link
             to="/interviews"
-            className={`p-3.5 rounded-xl border transition-all flex items-start gap-3 ${
+            className={`p-3.5 rounded-xl border transition-all flex items-start gap-3 min-w-0 ${
               latestInterview?.status === 'completed'
                 ? 'border-emerald-500/30 bg-emerald-500/5 hover:border-emerald-500/50'
-                : 'border-slate-800 bg-slate-900/60 hover:border-slate-700'
+                : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 hover:border-slate-300 dark:hover:border-slate-700'
             }`}
           >
             {latestInterview?.status === 'completed' ? (
-              <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
             ) : (
-              <Clock className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+              <Clock className="w-5 h-5 text-amber-500 dark:text-amber-400 shrink-0 mt-0.5" />
             )}
-            <div>
-              <div className="text-xs font-semibold text-slate-200">5. Mock Interview</div>
-              <div className="text-[11px] text-slate-400">
+            <div className="min-w-0 flex-1">
+              <div className="text-xs font-semibold text-slate-900 dark:text-slate-200">5. Mock Interview</div>
+              <div className="text-[11px] text-slate-600 dark:text-slate-400 truncate">
                 {latestInterview?.status === 'completed'
                   ? `${latestInterview.overallScore}/100 Score`
                   : 'Ready to Practice'}
@@ -253,18 +277,18 @@ export const DashboardPage = () => {
                 {hasResume ? 'Resume Verified' : 'Resume Required'}
               </Badge>
             </div>
-            <h3 className="text-base font-semibold text-white mb-1">Resume Intelligence</h3>
-            <p className="text-xs text-slate-400 leading-relaxed mb-4">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-white mb-1">Resume Intelligence</h3>
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
               {hasResume
                 ? `Active file: ${candidate.resume.originalName} (${(candidate.resume.sizeBytes / 1024).toFixed(1)} KB). Text extracted and verified.`
                 : 'Upload your PDF or TXT resume to extract genuine skills, experience, and projects.'}
             </p>
 
             {hasResume && (
-              <div className="bg-slate-950 p-3 rounded-lg border border-slate-800 text-[11px] text-slate-300 space-y-1 mb-4">
+              <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800 text-[11px] text-slate-700 dark:text-slate-300 space-y-1 mb-4">
                 <div className="flex justify-between">
                   <span className="text-slate-500">Word Count:</span>
-                  <span className="font-medium text-slate-200">{candidate.resume.parsedMeta?.wordCount} words</span>
+                  <span className="font-medium text-slate-900 dark:text-slate-200">{candidate.resume.parsedMeta?.wordCount} words</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500">Parsed At:</span>
@@ -297,8 +321,8 @@ export const DashboardPage = () => {
               )}
             </div>
 
-            <h3 className="text-base font-semibold text-white mb-1">Skill Gap Intelligence</h3>
-            <p className="text-xs text-slate-400 leading-relaxed mb-4">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-white mb-1">Skill Gap Intelligence</h3>
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
               {latestAnalysis
                 ? `Analyzed against "${latestAnalysis.targetRole}". Match score: ${latestAnalysis.summary.matchScore}%.`
                 : 'Compare your resume evidence against a target job description to classify skill readiness.'}
@@ -307,8 +331,10 @@ export const DashboardPage = () => {
             {latestAnalysis && (
               <div className="space-y-2 mb-4">
                 <div className="flex justify-between text-xs font-medium">
-                  <span className="text-slate-400">Match Score</span>
-                  <span className="text-indigo-400">{latestAnalysis.summary.matchScore}%</span>
+                  <span className="text-slate-600 dark:text-slate-400">Match Score</span>
+                  <span className="text-indigo-600 dark:text-indigo-400">
+                    <AnimatedNumber value={latestAnalysis.summary.matchScore} suffix="%" />
+                  </span>
                 </div>
                 <ProgressBar
                   progress={latestAnalysis.summary.matchScore}
@@ -344,8 +370,8 @@ export const DashboardPage = () => {
               )}
             </div>
 
-            <h3 className="text-base font-semibold text-white mb-1">Learning Roadmap & Projects</h3>
-            <p className="text-xs text-slate-400 leading-relaxed mb-4">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-white mb-1">Learning Roadmap & Projects</h3>
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
               {latestRoadmap
                 ? `${latestRoadmap.durationWeeks}-week roadmap covering ${latestRoadmap.totalMilestones} milestones with tailored portfolio projects.`
                 : 'Generate a personalized weekly study roadmap with free resources targeting your gaps.'}
@@ -354,8 +380,10 @@ export const DashboardPage = () => {
             {latestRoadmap && (
               <div className="space-y-2 mb-4">
                 <div className="flex justify-between text-xs font-medium">
-                  <span className="text-slate-400">Progress</span>
-                  <span className="text-emerald-400">{latestRoadmap.progressPercentage}%</span>
+                  <span className="text-slate-600 dark:text-slate-400">Progress</span>
+                  <span className="text-emerald-600 dark:text-emerald-400">
+                    <AnimatedNumber value={latestRoadmap.progressPercentage} suffix="%" />
+                  </span>
                 </div>
                 <ProgressBar progress={latestRoadmap.progressPercentage} color="emerald" />
                 <div className="text-[11px] text-slate-500 pt-1">
@@ -375,13 +403,13 @@ export const DashboardPage = () => {
 
       {/* Module 4: Mock Interview Highlights */}
       <Card>
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <MessageSquare className="w-5 h-5 text-indigo-400" />
-              <h3 className="text-base font-semibold text-white">Mock Interview Readiness Simulator</h3>
+              <MessageSquare className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+              <h3 className="text-base font-semibold text-slate-900 dark:text-white">Mock Interview Readiness Simulator</h3>
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               Practice scenario-based technical questions and STAR behavioral interviews targeted to your skill gaps.
             </p>
           </div>
@@ -394,13 +422,15 @@ export const DashboardPage = () => {
 
         {latestInterview ? (
           <div className="pt-4 grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
-            <div>
+            <div className="min-w-0">
               <div className="text-xs text-slate-500">Latest Session Role</div>
-              <div className="text-sm font-semibold text-slate-200 truncate">{latestInterview.targetRole}</div>
+              <div className="text-sm font-semibold text-slate-900 dark:text-slate-200 truncate">{latestInterview.targetRole}</div>
             </div>
             <div>
               <div className="text-xs text-slate-500">Overall Score</div>
-              <div className="text-xl font-bold text-indigo-400">{latestInterview.overallScore}/100</div>
+              <div className="text-xl font-bold text-indigo-600 dark:text-indigo-400">
+                <AnimatedNumber value={latestInterview.overallScore} suffix="/100" />
+              </div>
             </div>
             <div>
               <div className="text-xs text-slate-500">Readiness Tier</div>
@@ -410,11 +440,11 @@ export const DashboardPage = () => {
             </div>
             <div>
               <div className="text-xs text-slate-500">Status</div>
-              <div className="text-xs font-medium text-slate-300 capitalize">{latestInterview.status}</div>
+              <div className="text-xs font-medium text-slate-700 dark:text-slate-300 capitalize">{latestInterview.status}</div>
             </div>
           </div>
         ) : (
-          <div className="pt-4 text-xs text-slate-400 flex items-center gap-2">
+          <div className="pt-4 text-xs text-slate-600 dark:text-slate-400 flex items-center gap-2">
             <AlertCircle className="w-4 h-4 text-slate-500" />
             <span>No interview sessions completed yet. Start your first session to receive instant rubric evaluations!</span>
           </div>

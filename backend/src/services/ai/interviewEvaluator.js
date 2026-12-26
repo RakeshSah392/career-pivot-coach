@@ -4,7 +4,7 @@
  * Transparent, deterministic rubric-based evaluation engine for candidate mock interview responses.
  *
  * Principles:
- * - ₹0 cost, zero network dependencies.
+ * - Low-latency, deterministic evaluation with zero external network dependency.
  * - Multi-dimensional rubric: Correctness, Clarity, Relevance, Practical Understanding.
  * - Grounded, explainable feedback citing exact covered and missing concepts.
  * - Never claims LLM generation: labeled `engine: "deterministic-rubric-evaluator"`.
@@ -213,6 +213,15 @@ export const evaluateAnswer = ({ question, answerText = "" }) => {
     );
   }
 
+  const praisePrefix =
+    overallQuestionScore >= 85
+      ? "Awesome job!"
+      : overallQuestionScore >= 70
+      ? "Strong answer!"
+      : overallQuestionScore >= 55
+      ? "Good start!"
+      : "Nice try — keep building!";
+
   return {
     correctness,
     clarity,
@@ -222,7 +231,7 @@ export const evaluateAnswer = ({ question, answerText = "" }) => {
     strengths,
     improvements,
     evaluationNotes:
-      `Score: ${overallQuestionScore}/100. Answer addressed ${coveredConcepts.length}/${expectedConcepts.length} core concepts.`,
+      `${praisePrefix} ${overallQuestionScore}/100 — you covered ${coveredConcepts.length}/${expectedConcepts.length} core concepts.${missingConcepts.length > 0 ? ` Next time, weave in "${missingConcepts[0]}" for an even stronger reply.` : ""}`,
     evaluatedAt: new Date(),
   };
 };

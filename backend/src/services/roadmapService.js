@@ -9,17 +9,37 @@ import mongoose from "mongoose";
 import LearningRoadmap from "../models/LearningRoadmap.js";
 import SkillGapAnalysis from "../models/SkillGapAnalysis.js";
 import { getProfileByEmail } from "./candidateService.js";
-import { generateRoadmapFromAnalysis } from "./ai/curriculumEngine.js";
+import {
+  generateRoadmapFromAnalysis,
+  generateCustomRoadmap,
+} from "./ai/curriculumEngine.js";
 
 /**
- * Generates and persists a personalized learning roadmap and portfolio project recommendations.
- *
- * @param {string} email - Candidate's email
- * @param {object} [input={}] - { analysisId?: string }
- * @returns {Promise<LearningRoadmap>}
+ * Generates and persists a personalized learning roadmap.
+ * Supports BOTH:
+ *  - `custom` mode: direct targetRole / techTrack / experienceLevel / optional JD (no prior analysis required!)
+ *  - `analysis` mode: strictly driven by a saved SkillGapAnalysis record
  */
 export const createRoadmap = async (email, input = {}) => {
   const candidate = await getProfileByEmail(email);
+
+  const wantsCustom =
+    input.mode === "custom" ||
+    (!input.analysisId && Boolean(input.techTrack || input.targetRole));
+
+  if (wantsCustom) {
+    const roadmapPayload = generateCustomRoadmap({
+      candidate,
+      targetRole: input.targetRole || "",
+      techTrack: input.techTrack || "",
+      experienceLevel: input.experienceLevel || "intermediate",
+      jobDescription: input.jobDescription || "",
+      customSkills: input.customSkills || [],
+      targetWeeks: input.targetWeeks,
+      hoursPerWeek: input.hoursPerWeek || 10,
+    });
+    return LearningRoadmap.create(roadmapPayload);
+  }
 
   let analysis = null;
 
@@ -51,7 +71,7 @@ export const createRoadmap = async (email, input = {}) => {
 
     if (!analysis) {
       const err = new Error(
-        "No SkillGapAnalysis record found for this candidate. Run a skill gap analysis before generating a roadmap."
+        "No SkillGapAnalysis record found yet. Switch to 'Learn Any Role / Stack' to build a custom roadmap directly, or run a Skill Gap Analysis first."
       );
       err.statusCode = 400;
       throw err;
@@ -61,6 +81,8 @@ export const createRoadmap = async (email, input = {}) => {
   const roadmapPayload = generateRoadmapFromAnalysis({
     candidate,
     analysis,
+    targetWeeks: input.targetWeeks,
+    hoursPerWeek: input.hoursPerWeek || 8,
   });
 
   const record = await LearningRoadmap.create(roadmapPayload);
@@ -73,12 +95,15 @@ export const createRoadmap = async (email, input = {}) => {
  * @param {string} email
  * @returns {Promise<LearningRoadmap[]>}
  */
-export const getRoadmapsForCandidate = async (email) => {
+export const getRoadmapsForCandidate = async (email, { includeArchived = false } = {}) => {
   await getProfileByEmail(email);
 
-  const roadmaps = await LearningRoadmap.find({
-    candidateEmail: email.toLowerCase(),
-  }).sort({ createdAt: -1 });
+  const query = { candidateEmail: email.toLowerCase() };
+  if (!includeArchived) {
+    query.status = { $ne: "archived" };
+  }
+
+  const roadmaps = await LearningRoadmap.find(query).sort({ createdAt: -1 });
 
   return roadmaps;
 };
@@ -155,14 +180,22 @@ export const updateMilestoneProgress = async (
     throw err;
   }
 
-  // Resolve target status
-  let targetStatus = updateData.status;
-  if (!targetStatus) {
-    targetStatus = updateData.completed ? "completed" : "pending";
+  // Resolve target status only if explicitly provided
+  if (updateData.status !== undefined || updateData.completed !== undefined) {
+    const targetStatus =
+      updateData.status ?? (updateData.completed ? "completed" : "pending");
+    milestone.status = targetStatus;
+    milestone.completedAt = targetStatus === "completed" ? new Date() : null;
   }
 
-  milestone.status = targetStatus;
-  milestone.completedAt = targetStatus === "completed" ? new Date() : null;
+  // Save Proof-of-Work link / notes if provided
+  if (updateData.proofLink !== undefined) {
+    milestone.proofLink = updateData.proofLink;
+    milestone.proofSubmittedAt = updateData.proofLink ? new Date() : null;
+  }
+  if (updateData.proofNotes !== undefined) {
+    milestone.proofNotes = updateData.proofNotes;
+  }
 
   // Recalculate progress metrics accurately
   const completedCount = roadmap.milestones.filter(
@@ -177,11 +210,93 @@ export const updateMilestoneProgress = async (
 
   if (completedCount === roadmap.totalMilestones && roadmap.totalMilestones > 0) {
     roadmap.status = "completed";
-  } else {
+  } else if (roadmap.status !== "archived") {
     roadmap.status = "active";
   }
 
   await roadmap.save();
   return roadmap;
+};
+
+/**
+ * Attaches Proof-of-Work link and notes to a portfolio capstone project.
+ */
+export const updateProjectProof = async (email, roadmapId, projectId, updateData) => {
+  if (!mongoose.Types.ObjectId.isValid(roadmapId) || !mongoose.Types.ObjectId.isValid(projectId)) {
+    const err = new Error("Invalid roadmapId or projectId format.");
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const roadmap = await LearningRoadmap.findOne({
+    _id: roadmapId,
+    candidateEmail: email.toLowerCase(),
+  });
+  if (!roadmap) {
+    const err = new Error("Roadmap not found for this candidate.");
+    err.statusCode = 404;
+    throw err;
+  }
+
+  const project = roadmap.portfolioProjects.id(projectId);
+  if (!project) {
+    const err = new Error("Portfolio project not found in this roadmap.");
+    err.statusCode = 404;
+    throw err;
+  }
+
+  if (updateData.proofLink !== undefined) {
+    project.proofLink = updateData.proofLink;
+    project.proofSubmittedAt = updateData.proofLink ? new Date() : null;
+  }
+  if (updateData.proofNotes !== undefined) {
+    project.proofNotes = updateData.proofNotes;
+  }
+
+  await roadmap.save();
+  return roadmap;
+};
+
+/**
+ * Archives (soft-deletes) a learning roadmap.
+ */
+export const archiveRoadmapById = async (email, roadmapId) => {
+  if (!mongoose.Types.ObjectId.isValid(roadmapId)) {
+    const err = new Error("Invalid roadmapId format.");
+    err.statusCode = 400;
+    throw err;
+  }
+  const roadmap = await LearningRoadmap.findOneAndUpdate(
+    { _id: roadmapId, candidateEmail: email.toLowerCase() },
+    { status: "archived" },
+    { returnDocument: "after" }
+  );
+  if (!roadmap) {
+    const err = new Error("Roadmap not found for this candidate.");
+    err.statusCode = 404;
+    throw err;
+  }
+  return roadmap;
+};
+
+/**
+ * Permanently deletes a learning roadmap.
+ */
+export const deleteRoadmapById = async (email, roadmapId) => {
+  if (!mongoose.Types.ObjectId.isValid(roadmapId)) {
+    const err = new Error("Invalid roadmapId format.");
+    err.statusCode = 400;
+    throw err;
+  }
+  const deleted = await LearningRoadmap.findOneAndDelete({
+    _id: roadmapId,
+    candidateEmail: email.toLowerCase(),
+  });
+  if (!deleted) {
+    const err = new Error("Roadmap not found for this candidate.");
+    err.statusCode = 404;
+    throw err;
+  }
+  return deleted;
 };
 

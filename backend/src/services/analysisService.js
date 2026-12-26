@@ -45,13 +45,16 @@ export const createSkillGapAnalysis = async (email, input) => {
  * @param {string} email
  * @returns {Promise<SkillGapAnalysis[]>} List of historical analyses
  */
-export const getAnalysesForCandidate = async (email) => {
+export const getAnalysesForCandidate = async (email, { includeArchived = false } = {}) => {
   // Confirm candidate exists
   await getProfileByEmail(email);
 
-  const history = await SkillGapAnalysis.find({
-    candidateEmail: email.toLowerCase(),
-  }).sort({ createdAt: -1 });
+  const query = { candidateEmail: email.toLowerCase() };
+  if (!includeArchived) {
+    query.isArchived = { $ne: true };
+  }
+
+  const history = await SkillGapAnalysis.find(query).sort({ createdAt: -1 });
 
   return history;
 };
@@ -76,5 +79,38 @@ export const getAnalysisById = async (email, analysisId) => {
   }
 
   return analysis;
+};
+
+/**
+ * Archives (soft-deletes) an analysis record.
+ */
+export const archiveAnalysisById = async (email, analysisId) => {
+  const analysis = await SkillGapAnalysis.findOneAndUpdate(
+    { _id: analysisId, candidateEmail: email.toLowerCase() },
+    { isArchived: true },
+    { returnDocument: "after" }
+  );
+  if (!analysis) {
+    const error = new Error("Analysis record not found for this candidate.");
+    error.statusCode = 404;
+    throw error;
+  }
+  return analysis;
+};
+
+/**
+ * Permanently deletes an analysis record.
+ */
+export const deleteAnalysisById = async (email, analysisId) => {
+  const deleted = await SkillGapAnalysis.findOneAndDelete({
+    _id: analysisId,
+    candidateEmail: email.toLowerCase(),
+  });
+  if (!deleted) {
+    const error = new Error("Analysis record not found for this candidate.");
+    error.statusCode = 404;
+    throw error;
+  }
+  return deleted;
 };
 

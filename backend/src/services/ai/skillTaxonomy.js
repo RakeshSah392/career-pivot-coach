@@ -2,7 +2,7 @@
  * skillTaxonomy.js
  *
  * Curated dictionary of skills across domains with synonyms and categorization.
- * Enables zero-budget, high-precision keyword-in-context extraction without remote LLMs.
+ * Enables local, high-precision keyword-in-context extraction with deterministic fallback.
  */
 
 export const SKILL_TAXONOMY = [
@@ -10,17 +10,17 @@ export const SKILL_TAXONOMY = [
   {
     name: "JavaScript",
     category: "Languages",
-    patterns: [/\bjavascript\b/i, /\bjs\b/i, /\bes6\+?\b/i],
+    patterns: [/\bjavascript\b/i, /\bJS\b/, /\bes6\+?\b/i],
   },
   {
     name: "TypeScript",
     category: "Languages",
-    patterns: [/\btypescript\b/i, /\bts\b/i],
+    patterns: [/\btypescript\b/i, /\bTS\b/],
   },
   {
     name: "Python",
     category: "Languages",
-    patterns: [/\bpython\b/i, /\bpy\b/i],
+    patterns: [/\bpython\b/i, /\bPython3?\b/],
   },
   {
     name: "Java",
@@ -30,7 +30,11 @@ export const SKILL_TAXONOMY = [
   {
     name: "Go",
     category: "Languages",
-    patterns: [/\bgolang\b/i, /\bgo\b/i],
+    patterns: [
+      /\bgolang\b/i,
+      /\bGo\s+(?:language|lang|developer|engineer|backend|API|APIs|microservices|fiber|gin|routines?)\b/,
+      /(?:^|[,/|(\s])Go(?=[,/|)\s]|$)/,
+    ],
   },
   {
     name: "C++",
@@ -77,7 +81,10 @@ export const SKILL_TAXONOMY = [
   {
     name: "REST APIs",
     category: "Backend",
-    patterns: [/\brest(?:ful)?\s*(?:api|apis|services)?\b/i],
+    patterns: [
+      /\brest(?:ful)?\s*(?:api|apis|services|endpoints?|web\s+services?)\b/i,
+      /\bREST\b/,
+    ],
   },
   {
     name: "GraphQL",
@@ -212,7 +219,132 @@ export const SKILL_TAXONOMY = [
   {
     name: "Machine Learning / AI",
     category: "AI & Data",
-    patterns: [/\bmachine learning\b/i, /\bdeep learning\b/i, /\bartificial intelligence\b/i, /\bml\b/i, /\bllms?\b/i, /\bgenerative ai\b/i],
+    patterns: [/\bmachine learning\b/i, /\bdeep learning\b/i, /\bartificial intelligence\b/i, /\bml\b/i, /\bllms?\b/i, /\bgenerative ai\b/i, /\bgen\s*ai\b/i],
+  },
+
+  // ── AI Agents & LLM Engineering
+  {
+    name: "AI Agents",
+    category: "AI & Data",
+    patterns: [/\bai agents?\b/i, /\bagentic\b/i, /\bmulti[- ]agent\b/i, /\bfunction calling\b/i, /\btool calling\b/i, /\bmcp\b/i],
+  },
+  {
+    name: "RAG",
+    category: "AI & Data",
+    patterns: [/\brag\b/i, /\bretrieval[- ]augmented generation\b/i, /\bvector search\b/i, /\bsemantic search\b/i],
+  },
+  {
+    name: "Vector Databases",
+    category: "AI & Data",
+    patterns: [/\bvector\s*(?:db|database|store)s?\b/i, /\bpinecone\b/i, /\bweaviate\b/i, /\bchroma(?:db)?\b/i, /\bqdrant\b/i, /\bpgvector\b/i, /\bfaiss\b/i],
+  },
+  {
+    name: "LangChain / LangGraph",
+    category: "AI & Data",
+    patterns: [/\blangchain\b/i, /\blanggraph\b/i, /\bllamaindex\b/i, /\bcrewai\b/i, /\bautogen\b/i],
+  },
+  {
+    name: "Prompt Engineering & Evals",
+    category: "AI & Data",
+    patterns: [/\bprompt engineering\b/i, /\bllm evals?\b/i, /\bevaluations?\b/i, /\bguardrails?\b/i, /\blangsmith\b/i],
+  },
+  {
+    name: "PyTorch / TensorFlow",
+    category: "AI & Data",
+    patterns: [/\bpytorch\b/i, /\btensorflow\b/i, /\bhugging\s*face\b/i, /\btransformers\b/i],
+  },
+
+  // ── QA / SDET / Test Automation
+  {
+    name: "Playwright",
+    category: "QA & Automation",
+    patterns: [/\bplaywright\b/i],
+  },
+  {
+    name: "Selenium",
+    category: "QA & Automation",
+    patterns: [/\bselenium\b/i, /\bwebdriver\b/i],
+  },
+  {
+    name: "API Testing",
+    category: "QA & Automation",
+    patterns: [/\bapi testing\b/i, /\bpostman\b/i, /\brest[- ]?assured\b/i, /\bsupertest\b/i, /\bcontract testing\b/i],
+  },
+  {
+    name: "Performance Testing",
+    category: "QA & Automation",
+    patterns: [/\bperformance testing\b/i, /\bload testing\b/i, /\bk6\b/i, /\bjmeter\b/i, /\bgatling\b/i, /\blocomot|locust\b/i],
+  },
+  {
+    name: "Mobile Testing (Appium)",
+    category: "QA & Automation",
+    patterns: [/\bappium\b/i, /\bmobile testing\b/i, /\bdetox\b/i, /\bespresso\b/i, /\bxcuitest\b/i],
+  },
+  {
+    name: "Test Strategy & QA Processes",
+    category: "QA & Automation",
+    patterns: [/\btest strategy\b/i, /\btest plan(?:ning|s)?\b/i, /\bregression testing\b/i, /\bsdet\b/i, /\bquality assurance\b/i, /\bqa automation\b/i, /\bmanual testing\b/i, /\bshift[- ]left\b/i],
+  },
+
+  // ── Modern Frontend
+  {
+    name: "State Management (Redux/Zustand)",
+    category: "Frontend",
+    patterns: [/\bredux\b/i, /\bzustand\b/i, /\btanstack query\b/i, /\breact query\b/i, /\brecoil\b/i],
+  },
+  {
+    name: "Web Accessibility (a11y)",
+    category: "Frontend",
+    patterns: [/\baccessibility\b/i, /\ba11y\b/i, /\bwcag\b/i, /\baria\b/i],
+  },
+  {
+    name: "Build Tools (Vite/Webpack)",
+    category: "Frontend",
+    patterns: [/\bvite\b/i, /\bwebpack\b/i, /\brollup\b/i, /\besbuild\b/i],
+  },
+
+  // ── Observability & Cloud DevOps
+  {
+    name: "Observability (Prometheus/Grafana)",
+    category: "Cloud & DevOps",
+    patterns: [/\bprometheus\b/i, /\bgrafana\b/i, /\bopentelemetry\b/i, /\bdatadog\b/i, /\bobservability\b/i, /\bdistributed tracing\b/i],
+  },
+  {
+    name: "Helm / GitOps",
+    category: "Cloud & DevOps",
+    patterns: [/\bhelm\b/i, /\bargocd\b/i, /\bgitops\b/i, /\bfluxcd\b/i],
+  },
+  {
+    name: "Linux & Shell Scripting",
+    category: "Cloud & DevOps",
+    patterns: [/\blinux\b/i, /\bbash\b/i, /\bshell script(?:ing)?\b/i, /\bunix\b/i],
+  },
+  {
+    name: "Security & Auth (OAuth/JWT)",
+    category: "Security",
+    patterns: [/\boauth\b/i, /\bjwt\b/i, /\boid[c]?\b/i, /\brbac\b/i, /\bowasp\b/i, /\bdevsecops\b/i, /\biam\b/i],
+  },
+
+  // ── Data Engineering
+  {
+    name: "Data Pipelines & ETL",
+    category: "AI & Data",
+    patterns: [/\betl\b/i, /\bairflow\b/i, /\bdbt\b/i, /\bspark\b/i, /\bdata pipelines?\b/i, /\bsnowflake\b/i, /\bbigquery\b/i],
+  },
+  {
+    name: "WebSockets & Real-Time",
+    category: "Backend",
+    patterns: [/\bwebsockets?\b/i, /\bsocket\.?io\b/i, /\bsse\b/i, /\bserver[- ]sent events\b/i, /\bgrpc\b/i],
+  },
+  {
+    name: "Rust",
+    category: "Languages",
+    patterns: [/\brust\b/i],
+  },
+  {
+    name: "C# / .NET",
+    category: "Languages",
+    patterns: [/\bc#\b/i, /\.net\b/i, /\basp\.net\b/i],
   },
 ];
 

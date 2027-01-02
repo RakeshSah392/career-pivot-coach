@@ -153,11 +153,12 @@ export const ProfilePage = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto py-6 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+    <div className="max-w-4xl mx-auto py-6 space-y-6 animate-fade-in-up">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200/75 dark:border-white/[0.08]">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-            <User className="w-6 h-6 text-indigo-600 dark:text-indigo-400" /> Candidate Profile
+          <h1 className="text-xl sm:text-2xl font-bold text-[#080808] dark:text-white tracking-tight flex items-center gap-2">
+            <User className="w-6 h-6 text-[#269BFF] dark:text-[#00E5E5]" />
+            <span className="liquid-gradient-text">Candidate Profile</span>
           </h1>
           <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
             Manage your personal background, declared competencies, and pivot target specifications.

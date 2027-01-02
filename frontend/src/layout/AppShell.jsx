@@ -6,6 +6,7 @@ import { PipelineSidebar } from './PipelineSidebar.jsx';
 import { SiteAssistantWidget } from '../components/chat/SiteAssistantWidget.jsx';
 import { AiObservabilityModal } from '../components/system/AiObservabilityModal.jsx';
 import { CommandPaletteModal } from '../components/system/CommandPaletteModal.jsx';
+import { LiquidBackdrop } from '../components/LiquidBackdrop.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { systemApi } from '../api/client.js';
@@ -99,7 +100,8 @@ export const AppShell = ({ children }) => {
   const pageTitle = ROUTE_TITLES[location.pathname] || 'Career Pivot Coach';
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+    <div className="relative flex h-screen w-full overflow-hidden liquid-backdrop text-[#080808] dark:text-white">
+      <LiquidBackdrop variant="app" />
       {/* Far-left Icon Rail (desktop) */}
       <IconRail
         sidebarOpen={sidebarOpen}
@@ -138,19 +140,19 @@ export const AppShell = ({ children }) => {
       )}
 
       {/* Right Main Content Pane */}
-      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+      <div className="relative z-10 flex-1 flex flex-col min-w-0 h-full overflow-hidden">
         {/* Sticky Pane Header */}
-        <header className="h-14 shrink-0 px-4 sm:px-6 flex items-center justify-between bg-white/85 dark:bg-[#09090B]/85 backdrop-blur-md border-b border-zinc-200/80 dark:border-white/[0.08] transition-colors duration-200">
+        <header className="h-14 shrink-0 px-4 sm:px-6 flex items-center justify-between bg-white/75 dark:bg-[#080808]/78 backdrop-blur-xl border-b border-slate-900/8 dark:border-white/[0.1] transition-colors duration-200">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               aria-label="Open pipeline sidebar"
               onClick={() => setMobileListOpen(true)}
-              className="md:hidden p-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06] cursor-pointer"
+              className="md:hidden p-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-white/[0.08] cursor-pointer"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <h1 className="text-sm sm:text-base font-bold tracking-tight text-zinc-900 dark:text-zinc-50 truncate">
+            <h1 className="text-sm sm:text-base font-bold tracking-tight text-[#080808] dark:text-white truncate">
               {pageTitle}
             </h1>
           </div>

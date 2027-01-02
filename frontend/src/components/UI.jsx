@@ -3,9 +3,9 @@ import { Loader2 } from 'lucide-react';
 
 export const Card = ({ children, className = '', hover = false }) => (
   <div
-    className={`bg-white dark:bg-[#111113] border border-zinc-200/80 dark:border-white/[0.08] rounded-xl p-4 sm:p-6 shadow-[var(--shadow-card)] min-w-0 transition-colors duration-200 ${
+    className={`liquid-surface rounded-2xl p-4 sm:p-6 min-w-0 transition-all duration-200 ${
       hover
-        ? 'card-lift hover:border-zinc-300 dark:hover:border-white/[0.16]'
+        ? 'card-lift liquid-border hover:border-[#269BFF]/45 dark:hover:border-[#00E5E5]/45'
         : ''
     } ${className}`}
   >
@@ -16,22 +16,22 @@ export const Card = ({ children, className = '', hover = false }) => (
 export const Badge = ({ children, variant = 'primary', className = '' }) => {
   const variants = {
     primary:
-      'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/10 dark:text-indigo-300 dark:border-indigo-500/30',
+      'bg-[#269BFF]/12 text-[#1d5bd6] border-[#477CFF]/30 dark:bg-[#00E5E5]/10 dark:text-[#00E5E5] dark:border-[#00E5E5]/30',
     success:
-      'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30',
+      'bg-[#00D9D5]/12 text-[#007a78] border-[#00D9D5]/35 dark:bg-[#00D9D5]/12 dark:text-[#00E5E5] dark:border-[#00D9D5]/35',
     warning:
-      'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30',
+      'bg-amber-500/12 text-amber-800 border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30',
     danger:
-      'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/10 dark:text-rose-300 dark:border-rose-500/30',
+      'bg-[#F000C8]/10 text-[#b00093] border-[#F000C8]/30 dark:bg-[#F000C8]/14 dark:text-[#ff6be4] dark:border-[#F000C8]/35',
     neutral:
-      'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+      'bg-slate-900/[0.05] text-slate-700 border-slate-900/10 dark:bg-white/[0.06] dark:text-[#F3F4F8] dark:border-white/[0.12]',
     purple:
-      'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-500/10 dark:text-purple-300 dark:border-purple-500/30',
+      'bg-[#A33CF2]/12 text-[#7722c4] border-[#A33CF2]/30 dark:bg-[#A33CF2]/16 dark:text-[#d59bff] dark:border-[#A33CF2]/35',
   };
 
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border tracking-wide transition-colors ${
+      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium border tracking-wide transition-colors ${
         variants[variant] || variants.primary
       } ${className}`}
     >
@@ -53,21 +53,21 @@ export const Button = ({
   title,
 }) => {
   const base =
-    'btn-tactile inline-flex items-center justify-center font-medium rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-[#09090B] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+    'btn-tactile inline-flex items-center justify-center font-semibold rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-[#080808] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 
   const variants = {
     primary:
-      'bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm focus:ring-indigo-500 active:bg-indigo-700',
+      'liquid-gradient-btn text-white shadow-md shadow-[#7958F5]/25 focus:ring-[#269BFF]',
     secondary:
-      'bg-zinc-100 hover:bg-zinc-200/80 text-zinc-900 border border-zinc-200 dark:bg-zinc-800/90 dark:hover:bg-zinc-700/80 dark:text-zinc-100 dark:border-white/[0.08] focus:ring-zinc-500',
+      'bg-white/85 hover:bg-white text-[#080808] border border-slate-900/12 dark:bg-white/[0.06] dark:hover:bg-white/[0.12] dark:text-white dark:border-white/[0.14] backdrop-blur-md focus:ring-[#00E5E5]',
     outline:
-      'bg-transparent hover:bg-zinc-100 text-zinc-700 border border-zinc-200 dark:hover:bg-white/[0.06] dark:text-zinc-200 dark:border-white/[0.1] focus:ring-indigo-500',
+      'bg-transparent hover:bg-[#7958F5]/10 text-[#080808] border border-slate-900/14 dark:hover:bg-[#00E5E5]/10 dark:text-[#F3F4F8] dark:border-white/[0.16] focus:ring-[#7958F5]',
     success:
-      'bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm focus:ring-emerald-500',
+      'bg-gradient-to-r from-[#00D9D5] to-[#269BFF] hover:from-[#00E5E5] hover:to-[#477CFF] text-[#080808] shadow-sm focus:ring-[#00E5E5]',
     danger:
-      'bg-rose-600 hover:bg-rose-500 text-white shadow-sm focus:ring-rose-500',
+      'bg-gradient-to-r from-[#A33CF2] to-[#F000C8] hover:from-[#E000E8] hover:to-[#F000C8] text-white shadow-sm focus:ring-[#F000C8]',
     ghost:
-      'bg-transparent hover:bg-zinc-100 text-zinc-600 hover:text-zinc-900 dark:hover:bg-white/[0.06] dark:text-zinc-400 dark:hover:text-zinc-100 focus:ring-indigo-500',
+      'bg-transparent hover:bg-slate-900/[0.06] text-slate-600 hover:text-[#080808] dark:hover:bg-white/[0.08] dark:text-[#b4b7c7] dark:hover:text-white focus:ring-[#269BFF]',
   };
 
   const sizes = {
@@ -103,15 +103,15 @@ export const ProgressBar = ({ progress = 0, color = 'indigo', className = '', an
   const percentage = Math.max(0, Math.min(100, Math.round(progress)));
 
   const colors = {
-    indigo: 'bg-indigo-600 dark:bg-indigo-500',
-    emerald: 'bg-emerald-600 dark:bg-emerald-500',
-    amber: 'bg-amber-500',
-    rose: 'bg-rose-600 dark:bg-rose-500',
-    purple: 'bg-purple-600 dark:bg-purple-500',
+    indigo: 'liquid-gradient-fill',
+    emerald: 'bg-gradient-to-r from-[#00E5E5] via-[#00D9D5] to-[#269BFF]',
+    amber: 'bg-gradient-to-r from-[#477CFF] via-[#7958F5] to-[#A33CF2]',
+    rose: 'bg-gradient-to-r from-[#A33CF2] via-[#E000E8] to-[#F000C8]',
+    purple: 'bg-gradient-to-r from-[#7958F5] via-[#A33CF2] to-[#E000E8]',
   };
 
   return (
-    <div className={`w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden ${className}`}>
+    <div className={`w-full bg-slate-200/75 dark:bg-white/[0.08] rounded-full h-2.5 overflow-hidden ${className}`}>
       <div
         className={`h-2.5 rounded-full transition-all duration-700 ease-out ${colors[color] || colors.indigo} ${
           animated && percentage > 0 && percentage < 100 ? 'progress-shimmer' : ''
@@ -144,22 +144,22 @@ export const Alert = ({ type = 'info', title, message, className = '' }) => {
 export const LoadingSpinner = ({ label = 'Loading...', size = 'md' }) => {
   const sizeClass = size === 'lg' ? 'w-10 h-10' : 'w-6 h-6';
   return (
-    <div className="flex flex-col items-center justify-center py-12 gap-3 text-slate-600 dark:text-slate-400">
-      <Loader2 className={`${sizeClass} animate-spin text-indigo-600 dark:text-indigo-500`} />
+    <div className="flex flex-col items-center justify-center py-12 gap-3 text-slate-600 dark:text-[#b4b7c7]">
+      <Loader2 className={`${sizeClass} animate-spin text-[#477CFF] dark:text-[#00E5E5]`} />
       <span className="text-sm font-medium tracking-wide">{label}</span>
     </div>
   );
 };
 
 export const EmptyState = ({ icon: Icon, title, description, action }) => (
-  <div className="animate-scale-in text-center py-12 px-4 border border-dashed border-slate-300 dark:border-slate-800 rounded-2xl bg-white/70 dark:bg-slate-900/30">
+  <div className="animate-scale-in text-center py-12 px-4 border border-dashed border-[#7958F5]/35 dark:border-[#00E5E5]/30 rounded-2xl liquid-surface">
     {Icon && (
-      <div className="mx-auto w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 mb-4">
+      <div className="mx-auto w-12 h-12 rounded-2xl bg-gradient-to-br from-[#00E5E5]/18 via-[#269BFF]/18 to-[#E000E8]/18 border border-white/25 dark:border-white/15 flex items-center justify-center text-[#477CFF] dark:text-[#00E5E5] mb-4">
         <Icon className="w-6 h-6" />
       </div>
     )}
-    <h3 className="text-base font-semibold text-slate-900 dark:text-slate-200 mb-1">{title}</h3>
-    <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto mb-6">{description}</p>
+    <h3 className="text-base font-semibold text-[#080808] dark:text-white mb-1">{title}</h3>
+    <p className="text-sm text-slate-600 dark:text-[#b4b7c7] max-w-md mx-auto mb-6">{description}</p>
     {action}
   </div>
 );

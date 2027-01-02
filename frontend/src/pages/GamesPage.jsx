@@ -78,10 +78,11 @@ export const GamesPage = () => {
   };
 
   return (
-    <div className="max-w-5xl mx-auto py-6 space-y-6">
-      <div className="pb-4 border-b border-slate-200 dark:border-slate-800">
+    <div className="max-w-5xl mx-auto py-6 space-y-6 animate-fade-in-up">
+      <div className="pb-4 border-b border-slate-200/75 dark:border-white/[0.08]">
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-          <Gamepad2 className="w-6 h-6 text-indigo-600 dark:text-indigo-400" /> Brain-Break Mini-Games
+          <Gamepad2 className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+          <span className="liquid-gradient-text">Brain-Break</span> Mini-Games
         </h1>
         <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
           Non-repeating shuffled recall quizzes, optional Fresh AI Rounds, and the offline Code Snake arcade break.
@@ -92,7 +93,7 @@ export const GamesPage = () => {
         {Object.entries(GAME_META).map(([id, meta]) => {
           const stat = statsMap[id] || { highScore: 0, bestStreak: 0, plays: 0 };
           return (
-            <Card key={id} hover className="flex flex-col justify-between gap-4 border-slate-200 dark:border-slate-800">
+            <Card key={id} hover className="flex flex-col justify-between gap-4">
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-base font-bold text-slate-900 dark:text-white">{meta.title}</h2>

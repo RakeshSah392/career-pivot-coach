@@ -98,24 +98,30 @@ export const DashboardPage = () => {
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto py-4">
-      {/* Welcome Banner */}
-      <div className="relative border border-slate-200 dark:border-slate-800 bg-gradient-to-r from-white via-indigo-50/40 to-indigo-100/50 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/40 rounded-2xl p-5 sm:p-6 md:p-8 overflow-hidden shadow-sm dark:shadow-xl">
+      {/* Welcome Banner (Liquid Gradient Deep-Black Bento) */}
+      <div
+        className="relative rounded-3xl bg-[#080808] text-white liquid-border p-5 sm:p-7 md:p-8 overflow-hidden shadow-2xl animate-fade-in-up"
+        style={{
+          backgroundImage:
+            'radial-gradient(at 10% 20%, rgba(0,229,229,0.22) 0px, transparent 48%), radial-gradient(at 88% 18%, rgba(163,60,242,0.25) 0px, transparent 50%), radial-gradient(at 72% 90%, rgba(240,0,200,0.18) 0px, transparent 52%)',
+        }}
+      >
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 mb-2 flex-wrap">
-              <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
-                Candidate Workspace
+            <div className="flex items-center gap-2.5 mb-2.5 flex-wrap">
+              <span className="kicker-label text-[#00E5E5] font-semibold">
+                — Candidate Workspace
               </span>
               <Badge variant="purple">{candidate?.currentTitle || 'Engineer'}</Badge>
             </div>
-            <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight break-words">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight break-words">
               Welcome back, {candidate?.fullName}!
             </h1>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#b4b7c7] mt-1.5 max-w-xl leading-relaxed">
               Target Pivot:{' '}
-              <span className="text-slate-900 dark:text-slate-200 font-semibold">{candidate?.targetRole || 'Not set yet'}</span>{' '}
+              <span className="text-[#00E5E5] font-semibold">{candidate?.targetRole || 'Not set yet'}</span>{' '}
               • Experience:{' '}
-              <span className="text-slate-900 dark:text-slate-200 font-semibold">{candidate?.yearsOfExperience || 0} years</span>
+              <span className="text-white font-mono font-semibold">{candidate?.yearsOfExperience || 0} yrs</span>
             </p>
           </div>
 

@@ -125,9 +125,9 @@ export const AuthPage = () => {
   };
 
   return (
-    <div className="max-w-md mx-auto py-12 px-4">
+    <div className="max-w-md mx-auto py-12 px-4 animate-fade-in-up">
       <div className="text-center mb-8">
-        <div className="w-12 h-12 rounded-2xl bg-indigo-600 flex items-center justify-center text-slate-900 dark:text-white mx-auto mb-4 shadow-lg shadow-indigo-600/30">
+        <div className="w-12 h-12 rounded-2xl liquid-gradient-btn flex items-center justify-center text-white mx-auto mb-4 shadow-lg shadow-[#7958F5]/30">
           <Compass className="w-6 h-6" />
         </div>
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
@@ -148,14 +148,14 @@ export const AuthPage = () => {
 
       <Card>
         {/* Mode Selector Tabs */}
-        <div className="flex bg-slate-100 dark:bg-slate-950 p-1 rounded-xl mb-6 border border-slate-200 dark:border-slate-800">
+        <div className="flex bg-slate-100/80 dark:bg-white/[0.04] p-1 rounded-xl mb-6 border border-slate-200/80 dark:border-white/[0.08]">
           <button
             type="button"
             onClick={() => switchMode('register')}
-            className={`flex-1 py-2 text-xs font-medium rounded-lg transition-all cursor-pointer ${
+            className={`flex-1 py-2 text-xs font-semibold rounded-full transition-all cursor-pointer ${
               mode === 'register'
-                ? 'bg-indigo-600 text-white shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                ? 'liquid-gradient-btn text-white shadow-sm'
+                : 'text-slate-600 dark:text-[#b4b7c7] hover:text-[#080808] dark:hover:text-white'
             }`}
           >
             New Candidate
@@ -163,10 +163,10 @@ export const AuthPage = () => {
           <button
             type="button"
             onClick={() => switchMode('login')}
-            className={`flex-1 py-2 text-xs font-medium rounded-lg transition-all cursor-pointer ${
+            className={`flex-1 py-2 text-xs font-semibold rounded-full transition-all cursor-pointer ${
               mode === 'login'
-                ? 'bg-indigo-600 text-white shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                ? 'liquid-gradient-btn text-white shadow-sm'
+                : 'text-slate-600 dark:text-[#b4b7c7] hover:text-[#080808] dark:hover:text-white'
             }`}
           >
             Sign In

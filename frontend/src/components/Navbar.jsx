@@ -55,18 +55,18 @@ export const Navbar = () => {
   const isActive = (path) => location.pathname === path;
 
   return (
-    <header className="sticky top-0 z-50 bg-white/85 dark:bg-[#09090B]/85 backdrop-blur-md border-b border-zinc-200/80 dark:border-white/[0.08] transition-colors duration-200">
+    <header className="sticky top-0 z-50 bg-white/78 dark:bg-[#080808]/80 backdrop-blur-xl border-b border-slate-900/8 dark:border-white/[0.1] transition-colors duration-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         {/* Brand */}
         <Link to="/" className="flex items-center gap-3 group">
-          <div className="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform duration-150">
+          <div className="w-9 h-9 rounded-full liquid-gradient-btn flex items-center justify-center text-white shadow-md shadow-[#7958F5]/30 group-hover:scale-105 transition-transform duration-150">
             <Compass className="w-4.5 h-4.5" />
           </div>
           <div>
-            <span className="font-bold text-base tracking-tight text-zinc-900 dark:text-zinc-50 flex items-center gap-1.5">
-              Career Pivot <span className="text-indigo-600 dark:text-indigo-400">Coach</span>
+            <span className="font-bold text-base tracking-tight text-[#080808] dark:text-white flex items-center gap-1.5">
+              Career Pivot <span className="liquid-gradient-text">Coach</span>
             </span>
-            <span className="text-[10px] uppercase font-semibold text-zinc-500 dark:text-zinc-400 tracking-wider block">
+            <span className="text-[10px] font-mono uppercase font-semibold text-slate-500 dark:text-slate-400 tracking-widest block">
               AI Transition Engine
             </span>
           </div>
@@ -163,7 +163,7 @@ export const Navbar = () => {
               </Link>
               <Link
                 to="/auth?mode=register"
-                className="btn-tactile text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg shadow-sm"
+                className="btn-tactile liquid-gradient-btn text-xs font-semibold text-white px-4 py-2 rounded-full shadow-sm"
               >
                 Get Started
               </Link>

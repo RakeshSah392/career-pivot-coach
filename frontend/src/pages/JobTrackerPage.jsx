@@ -129,10 +129,11 @@ export const JobTrackerPage = () => {
       : applications.filter((a) => a.stage === activeStage);
 
   return (
-    <div className="max-w-6xl mx-auto py-6 space-y-6">
-      <div className="pb-4 border-b border-slate-200 dark:border-slate-800">
+    <div className="max-w-6xl mx-auto py-6 space-y-6 animate-fade-in-up">
+      <div className="pb-4 border-b border-slate-200/75 dark:border-white/[0.08]">
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-          <Briefcase className="w-6 h-6 text-indigo-600 dark:text-indigo-400" /> Job Application Tracker
+          <Briefcase className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+          <span className="liquid-gradient-text">Job Application</span> Tracker
         </h1>
         <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
           Track every opportunity from Saved → Applied → Interview → Offer, linked directly to its tailored ATS resume.
@@ -146,10 +147,10 @@ export const JobTrackerPage = () => {
         <button
           type="button"
           onClick={() => setActiveStage('all')}
-          className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${
+          className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
             activeStage === 'all'
-              ? 'bg-indigo-600 text-white'
-              : 'bg-white border border-slate-300 text-slate-700 hover:border-indigo-500 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300'
+              ? 'liquid-gradient-btn text-white shadow-sm'
+              : 'liquid-surface text-slate-700 hover:border-indigo-400 dark:text-slate-300'
           }`}
         >
           All ({applications.length})

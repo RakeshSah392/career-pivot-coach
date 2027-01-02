@@ -3,13 +3,13 @@ import { Compass, ShieldCheck, Cpu, Layers, Database } from 'lucide-react';
 
 export const Footer = () => {
   return (
-    <footer className="border-t border-zinc-200/80 dark:border-white/[0.08] bg-zinc-50 dark:bg-[#09090B] text-zinc-600 dark:text-zinc-400 text-xs py-12 mt-auto transition-colors duration-200">
+    <footer className="relative z-10 border-t border-slate-900/8 dark:border-white/[0.1] bg-white/75 dark:bg-[#080808]/88 backdrop-blur-xl text-slate-600 dark:text-slate-400 text-xs py-12 mt-auto transition-colors duration-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           {/* Col 1 */}
           <div className="space-y-3 md:col-span-2">
-            <div className="flex items-center gap-2 text-zinc-900 dark:text-white font-bold text-sm tracking-tight">
-              <div className="w-6 h-6 rounded-lg bg-indigo-600 flex items-center justify-center text-white">
+            <div className="flex items-center gap-2 text-[#080808] dark:text-white font-bold text-sm tracking-tight">
+              <div className="w-6 h-6 rounded-full liquid-gradient-btn flex items-center justify-center text-white">
                 <Compass className="w-3.5 h-3.5" />
               </div>
               <span>Career Pivot Coach</span>

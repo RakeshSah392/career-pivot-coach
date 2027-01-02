@@ -260,12 +260,13 @@ export const AtsOptimizerPage = () => {
     : [];
 
   return (
-    <div className="max-w-5xl mx-auto py-6 space-y-6">
+    <div className="max-w-5xl mx-auto py-6 space-y-6 animate-fade-in-up">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200/75 dark:border-white/[0.08]">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-            <FileCheck className="w-6 h-6 text-indigo-600 dark:text-indigo-400" /> Section-Wise Resume Advisor
+          <h1 className="text-2xl font-bold text-[#080808] dark:text-white tracking-tight flex items-center gap-2">
+            <FileCheck className="w-6 h-6 text-[#269BFF] dark:text-[#00E5E5]" />
+            <span className="liquid-gradient-text">Section-Wise</span> Resume Advisor
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
             Read-only review comparing each resume section against your target job — sections that already fit are marked &ldquo;No Change Needed&rdquo;.
@@ -290,15 +291,15 @@ export const AtsOptimizerPage = () => {
         ].map((s) => (
           <div
             key={s.step}
-            className={`px-3 py-2 rounded-xl border flex items-center gap-2 font-semibold ${
+            className={`px-3 py-2 rounded-xl border flex items-center gap-2 font-semibold transition-all ${
               s.done
-                ? 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-500/10 dark:border-emerald-500/30 dark:text-emerald-300'
-                : 'bg-white border-slate-200 text-slate-600 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-400'
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-800 dark:text-emerald-300'
+                : 'liquid-surface text-slate-600 dark:text-slate-400'
             }`}
           >
             <span
               className={`w-5 h-5 rounded-full text-[10px] flex items-center justify-center font-bold shrink-0 ${
-                s.done ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                s.done ? 'bg-gradient-to-br from-emerald-500 to-teal-500 text-white' : 'bg-slate-200/80 text-slate-700 dark:bg-white/[0.08] dark:text-slate-300'
               }`}
             >
               {s.step}

@@ -27,10 +27,10 @@ const getVerdictVariant = (verdict) => {
 };
 
 const getBarColor = (score) => {
-  if (score >= 80) return 'bg-emerald-500';
-  if (score >= 65) return 'bg-indigo-500';
-  if (score >= 50) return 'bg-amber-500';
-  return 'bg-rose-500';
+  if (score >= 80) return 'bg-gradient-to-r from-[#00E5E5] via-[#00D9D5] to-[#269BFF]';
+  if (score >= 65) return 'bg-gradient-to-r from-[#269BFF] via-[#477CFF] to-[#7958F5]';
+  if (score >= 50) return 'bg-gradient-to-r from-[#7958F5] to-[#A33CF2]';
+  return 'bg-gradient-to-r from-[#A33CF2] via-[#E000E8] to-[#F000C8]';
 };
 
 /**
@@ -71,11 +71,11 @@ const HireReportSection = ({ session, onRetryWeakTopics, retrying }) => {
       {/* 5-Dimension Rubric & Delivery Row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* 5-Dimension Hire Rubric */}
-        <div className="lg:col-span-2 p-4 rounded-xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800">
+        <div className="lg:col-span-2 p-4 rounded-2xl liquid-surface liquid-border">
           <div className="flex items-center justify-between gap-2 mb-3">
             <div className="flex items-center gap-2">
-              <Award className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+              <Award className="w-4 h-4 text-[#477CFF] dark:text-[#00E5E5]" />
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#080808] dark:text-white">
                 5-Dimension Hire Rubric
               </h4>
             </div>
@@ -106,11 +106,11 @@ const HireReportSection = ({ session, onRetryWeakTopics, retrying }) => {
         </div>
 
         {/* Delivery & Behavioral Metrics */}
-        <div className="p-4 rounded-xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+        <div className="p-4 rounded-2xl liquid-surface flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <MessageSquare className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+              <MessageSquare className="w-4 h-4 text-[#00a8b5] dark:text-[#00E5E5]" />
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#080808] dark:text-white">
                 Delivery & Communication
               </h4>
             </div>

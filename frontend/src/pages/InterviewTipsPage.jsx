@@ -115,12 +115,13 @@ export const InterviewTipsPage = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto py-6 space-y-8">
+    <div className="max-w-6xl mx-auto py-6 space-y-8 animate-fade-in-up">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-900/8 dark:border-white/[0.1]">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-            <Lightbulb className="w-6 h-6 text-amber-500 dark:text-amber-400" /> Field-Specific Tips & Recruiter Outreach
+          <h1 className="text-2xl font-bold text-[#080808] dark:text-white tracking-tight flex items-center gap-2">
+            <Lightbulb className="w-6 h-6 text-[#269BFF] dark:text-[#00E5E5]" />
+            <span className="liquid-gradient-text">Field-Specific Tips</span> &amp; Recruiter Outreach
           </h1>
           <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
             Learn what interviewers evaluate for your target role and draft honest, JD-tailored outreach.

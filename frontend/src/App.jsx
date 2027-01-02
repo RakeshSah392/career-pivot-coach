@@ -6,6 +6,7 @@ import { Navbar } from './components/Navbar.jsx';
 import { Footer } from './components/Footer.jsx';
 import { ProtectedRoute } from './components/ProtectedRoute.jsx';
 import { AppShell } from './layout/AppShell.jsx';
+import { LiquidBackdrop } from './components/LiquidBackdrop.jsx';
 import { LoadingSpinner } from './components/UI.jsx';
 
 // Route-level code splitting: keeps the initial bundle fast and loads heavy
@@ -39,9 +40,10 @@ const RouteFallback = () => (
  * Helper wrapper for public marketing/auth pages (top Navbar + Footer).
  */
 const PublicLayout = ({ children }) => (
-  <div className="min-h-screen flex flex-col bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans selection:bg-indigo-500 selection:text-white">
+  <div className="relative min-h-screen flex flex-col liquid-backdrop text-[#080808] dark:text-white font-sans selection:bg-[#7958F5] selection:text-white overflow-x-hidden">
+    <LiquidBackdrop variant="public" />
     <Navbar />
-    <main className="flex-1 px-4 sm:px-6 lg:px-8 max-w-7xl w-full mx-auto py-6">
+    <main className="relative z-10 flex-1 px-4 sm:px-6 lg:px-8 max-w-7xl w-full mx-auto py-6">
       <Suspense fallback={<RouteFallback />}>{children}</Suspense>
     </main>
     <Footer />

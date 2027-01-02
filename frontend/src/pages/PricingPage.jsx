@@ -193,14 +193,14 @@ export const PricingPage = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="max-w-4xl mx-auto py-4 space-y-6 animate-fade-in-up">
+      <div className="flex items-center justify-between pb-4 border-b border-slate-200/75 dark:border-white/[0.08]">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
             <CreditCard className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
-            Upgrade to Pro (Razorpay)
+            <span className="liquid-gradient-text">Upgrade to Pro</span> (Razorpay)
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
             Secure checkout powered by Razorpay with backend HMAC-SHA256
             verification.
           </p>
@@ -216,7 +216,7 @@ export const PricingPage = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {PLANS.map((plan) => (
-          <Card key={plan.id} className="flex flex-col justify-between">
+          <Card key={plan.id} hover className="flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-2">
                 <h2 className="text-lg font-bold text-slate-900 dark:text-white">

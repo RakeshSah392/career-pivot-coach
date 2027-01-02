@@ -218,13 +218,13 @@ export const ResumeUploadPage = () => {
   const readabilityScore = diagnostics?.readabilityScore ?? 0;
 
   return (
-    <div className="max-w-5xl mx-auto py-6 space-y-6">
+    <div className="max-w-5xl mx-auto py-6 space-y-6 animate-fade-in-up">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200/75 dark:border-white/[0.08]">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2.5">
-            <FileText className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
-            Resume Upload &amp; Readability Check
+          <h1 className="text-2xl font-bold text-[#080808] dark:text-white tracking-tight flex items-center gap-2.5">
+            <FileText className="w-6 h-6 text-[#269BFF] dark:text-[#00E5E5]" />
+            <span className="liquid-gradient-text">Resume Upload</span> &amp; Readability Check
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
             See the exact plain text an ATS reads from your file — and save your master resume once for all tools.

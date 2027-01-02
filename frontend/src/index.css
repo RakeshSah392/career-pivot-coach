@@ -3,39 +3,67 @@
 /* Enable class-based dark mode in Tailwind CSS v4 (supports dark / light / system) */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ── Semantic Surface & Text Tokens (Linear / Vercel / Apple Inspired) ─────── */
+/* ── Reference Liquid Gradient Design System Tokens ────────────────────────── */
 :root {
-  --bg-app: #fafafa;
-  --bg-surface: #ffffff;
-  --bg-surface-elevated: #ffffff;
-  --bg-sidebar: #f4f4f5;
-  --border-subtle: rgba(0, 0, 0, 0.08);
-  --border-strong: rgba(0, 0, 0, 0.14);
-  --text-primary: #09090b;
-  --text-secondary: #52525b;
-  --accent-primary: #4f46e5;
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 12px -2px rgba(0, 0, 0, 0.04);
-  --shadow-card-hover: 0 4px 16px -4px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04);
-  --scrollbar-track: #fafafa;
-  --scrollbar-thumb: #d4d4d8;
-  --scrollbar-thumb-hover: #a1a1aa;
+  /* Core brand palette */
+  --lg-cyan: #00e5e5;
+  --lg-turquoise: #00d9d5;
+  --lg-electric-blue: #269bff;
+  --lg-blue: #477cff;
+  --lg-violet: #7958f5;
+  --lg-purple: #a33cf2;
+  --lg-magenta: #e000e8;
+  --lg-pink: #f000c8;
+
+  /* Supporting neutrals */
+  --lg-black: #080808;
+  --lg-dark: #101014;
+  --lg-white: #ffffff;
+  --lg-soft-white: #f3f4f8;
+
+  /* Flowing gradients */
+  --lg-flow-primary: linear-gradient(125deg, #00e5e5 0%, #269bff 28%, #7958f5 62%, #e000e8 100%);
+  --lg-flow-cool: linear-gradient(125deg, #00e5e5 0%, #00d9d5 25%, #269bff 62%, #7958f5 100%);
+  --lg-flow-warm: linear-gradient(125deg, #7958f5 0%, #a33cf2 40%, #e000e8 74%, #f000c8 100%);
+  --lg-flow-border: linear-gradient(135deg, rgba(0, 229, 229, 0.55), rgba(71, 124, 255, 0.45), rgba(163, 60, 242, 0.5), rgba(240, 0, 200, 0.5));
+
+  /* Light Mode semantic tokens */
+  --bg-app: #f3f4f8;
+  --bg-surface: rgba(255, 255, 255, 0.82);
+  --bg-surface-elevated: rgba(255, 255, 255, 0.94);
+  --bg-sidebar: rgba(255, 255, 255, 0.78);
+  --bg-contrast: #080808;
+  --text-contrast: #ffffff;
+  --border-subtle: rgba(16, 16, 20, 0.09);
+  --border-strong: rgba(121, 88, 245, 0.36);
+  --text-primary: #080808;
+  --text-secondary: #4a4d5c;
+  --accent-primary: #477cff;
+  --shadow-card: 0 2px 6px rgba(16, 16, 20, 0.04), 0 14px 36px -14px rgba(121, 88, 245, 0.16);
+  --shadow-card-hover: 0 18px 40px -12px rgba(71, 124, 255, 0.24), 0 6px 16px -4px rgba(224, 0, 232, 0.14);
+  --scrollbar-track: #e9ecf4;
+  --scrollbar-thumb: #c4c9db;
+  --scrollbar-thumb-hover: #7958f5;
 }
 
 .dark {
-  --bg-app: #09090b;
-  --bg-surface: #111113;
-  --bg-surface-elevated: #18181b;
-  --bg-sidebar: #0c0c0e;
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.14);
-  --text-primary: #fafafa;
-  --text-secondary: #a1a1aa;
-  --accent-primary: #6366f1;
-  --shadow-card: inset 0 1px 0 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-card-hover: inset 0 1px 0 0 rgba(255, 255, 255, 0.08), 0 8px 24px -6px rgba(0, 0, 0, 0.65);
-  --scrollbar-track: #09090b;
-  --scrollbar-thumb: #27272a;
-  --scrollbar-thumb-hover: #3f3f46;
+  /* Dark Mode semantic tokens */
+  --bg-app: #080808;
+  --bg-surface: rgba(16, 16, 20, 0.78);
+  --bg-surface-elevated: rgba(22, 22, 30, 0.88);
+  --bg-sidebar: rgba(10, 10, 14, 0.84);
+  --bg-contrast: #f3f4f8;
+  --text-contrast: #080808;
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(0, 229, 229, 0.38);
+  --text-primary: #ffffff;
+  --text-secondary: #b4b7c7;
+  --accent-primary: #00e5e5;
+  --shadow-card: inset 0 1px 0 0 rgba(255, 255, 255, 0.08), 0 14px 38px -14px rgba(0, 0, 0, 0.85);
+  --shadow-card-hover: inset 0 1px 0 0 rgba(0, 229, 229, 0.22), 0 20px 44px -10px rgba(121, 88, 245, 0.32), 0 8px 20px -6px rgba(224, 0, 232, 0.18);
+  --scrollbar-track: #080808;
+  --scrollbar-thumb: #242430;
+  --scrollbar-thumb-hover: #477cff;
 }
 
 @layer base {
@@ -51,7 +79,27 @@
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     overflow-x: hidden;
     max-width: 100vw;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  textarea,
+  select {
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+  }
+
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):focus,
+  textarea:focus,
+  select:focus {
+    border-color: #477cff;
+    box-shadow: 0 0 0 3px rgba(38, 155, 255, 0.18), 0 0 0 1px rgba(121, 88, 245, 0.25);
+  }
+
+  .dark input:not([type='checkbox']):not([type='radio']):not([type='range']):focus,
+  .dark textarea:focus,
+  .dark select:focus {
+    border-color: #00e5e5;
+    box-shadow: 0 0 0 3px rgba(0, 229, 229, 0.16), 0 0 14px -4px rgba(163, 60, 242, 0.35);
   }
 
   /* Theme-aware subtle scrollbar */
@@ -74,7 +122,7 @@
   }
 }
 
-/* ── Modern Enterprise Motion Keyframes ──────────────────────────────────── */
+/* ── Motion Keyframes ──────────────────────────────────────────────────────── */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -117,6 +165,39 @@
   }
 }
 
+@keyframes liquidDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(26px, -20px, 0) scale(1.07);
+  }
+  66% {
+    transform: translate3d(-18px, 16px, 0) scale(0.97);
+  }
+}
+
+@keyframes liquidWaveShift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scaleY(1);
+  }
+  50% {
+    transform: translate3d(-18px, 12px, 0) scaleY(1.05);
+  }
+}
+
+@keyframes gradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
 .animate-fade-in {
   animation: fadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -138,22 +219,34 @@
 .stagger-3 { animation-delay: 120ms; }
 .stagger-4 { animation-delay: 160ms; }
 
+.liquid-wave-slow {
+  transform-origin: center;
+  animation: liquidWaveShift 18s ease-in-out infinite;
+}
+
+.liquid-wave-reverse {
+  transform-origin: center;
+  animation: liquidWaveShift 22s ease-in-out infinite reverse;
+}
+
 /* Tactile button press physics (GPU transform only) */
 .btn-tactile {
   transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 0.16s ease,
-    border-color 0.16s ease,
-    box-shadow 0.16s ease;
+    background-position 0.35s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.22s ease;
 }
+
 .btn-tactile:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: scale(0.975);
 }
 
 /* Smooth hover lift for interactive SaaS cards */
 .card-lift {
   box-shadow: var(--shadow-card);
   transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1),
     border-color 0.22s ease;
 }
 
@@ -164,27 +257,53 @@
 
 /* Subtle glossy shimmer for active progress fills */
 .progress-shimmer {
-  background-image: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.22) 50%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 2.6s ease-in-out infinite;
+  background-size: 220% 100%;
+  animation: gradientFlow 4.2s ease infinite;
 }
 
-/* Glassmorphism helpers (Light + Dark) */
+/* ── Layered Liquid Gradient Backgrounds & Surfaces ────────────────────────── */
+.liquid-backdrop {
+  background-color: var(--bg-app);
+  background-image:
+    radial-gradient(at 8% 12%, rgba(0, 229, 229, 0.14) 0px, transparent 48%),
+    radial-gradient(at 45% 4%, rgba(38, 155, 255, 0.12) 0px, transparent 45%),
+    radial-gradient(at 92% 16%, rgba(163, 60, 242, 0.12) 0px, transparent 46%),
+    radial-gradient(at 82% 88%, rgba(240, 0, 200, 0.09) 0px, transparent 48%),
+    radial-gradient(at 18% 90%, rgba(121, 88, 245, 0.1) 0px, transparent 50%);
+}
+
+.dark .liquid-backdrop {
+  background-color: var(--bg-app);
+  background-image:
+    radial-gradient(at 10% 10%, rgba(0, 229, 229, 0.18) 0px, transparent 46%),
+    radial-gradient(at 48% 6%, rgba(38, 155, 255, 0.14) 0px, transparent 44%),
+    radial-gradient(at 90% 18%, rgba(163, 60, 242, 0.19) 0px, transparent 48%),
+    radial-gradient(at 80% 88%, rgba(240, 0, 200, 0.15) 0px, transparent 50%),
+    radial-gradient(at 16% 86%, rgba(121, 88, 245, 0.16) 0px, transparent 50%);
+}
+
+.liquid-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(88px);
+  pointer-events: none;
+  animation: liquidDrift 19s ease-in-out infinite;
+  will-change: transform;
+}
+
+.liquid-surface {
+  background: var(--bg-surface);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+}
+
 .glass-panel {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(203, 213, 225, 0.75);
-}
-
-.dark .glass-panel {
-  background: rgba(15, 23, 42, 0.76);
-  border: 1px solid rgba(51, 65, 85, 0.45);
+  background: var(--bg-surface);
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  border: 1px solid var(--border-subtle);
 }
 
 .glass-panel-hover {
@@ -195,12 +314,77 @@
 
 .glass-panel-hover:hover {
   transform: translateY(-2px);
-  border-color: rgba(99, 102, 241, 0.45);
-  box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.14), 0 4px 10px -4px rgba(99, 102, 241, 0.12);
+  border-color: rgba(71, 124, 255, 0.45);
+  box-shadow: var(--shadow-card-hover);
 }
 
-.dark .glass-panel-hover:hover {
-  box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.55), 0 4px 10px -4px rgba(99, 102, 241, 0.14);
+/* Selective flowing gradient border (works in both Light & Dark) */
+.liquid-border {
+  position: relative;
+}
+
+.liquid-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--lg-flow-border);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.65;
+}
+
+.dark .liquid-border::before {
+  opacity: 0.8;
+}
+
+.editorial-contrast-card {
+  background: var(--bg-contrast);
+  color: var(--text-contrast);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+}
+
+/* Flowing Liquid Gradient Primary Button */
+.liquid-gradient-btn {
+  background-image: linear-gradient(125deg, #00d9d5 0%, #269bff 30%, #7958f5 66%, #e000e8 100%);
+  color: #ffffff;
+  background-size: 200% 200%;
+  background-position: 0% 50%;
+  transition: background-position 0.38s ease, transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease;
+}
+
+.liquid-gradient-btn:hover:not(:disabled) {
+  background-position: 100% 50%;
+  box-shadow: 0 10px 28px -8px rgba(121, 88, 245, 0.52), 0 4px 14px -4px rgba(0, 217, 213, 0.34);
+}
+
+/* Flowing Liquid Gradient Display Text */
+.liquid-gradient-text {
+  background-image: linear-gradient(120deg, #00a8b5 0%, #269bff 30%, #7958f5 64%, #e000e8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dark .liquid-gradient-text {
+  background-image: linear-gradient(120deg, #00e5e5 0%, #269bff 32%, #a33cf2 68%, #f000c8 100%);
+}
+
+/* Flowing Liquid Gradient Accent Fill (progress bars, ribbons, active tabs) */
+.liquid-gradient-fill {
+  background-image: linear-gradient(90deg, #00e5e5 0%, #269bff 34%, #7958f5 68%, #f000c8 100%);
+}
+
+.kicker-label {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 
 /* Respect user motion preferences for accessibility */
@@ -213,14 +397,19 @@
   .animate-fade-in-up,
   .animate-scale-in,
   .route-enter,
-  .progress-shimmer {
+  .progress-shimmer,
+  .liquid-orb,
+  .liquid-wave-slow,
+  .liquid-wave-reverse {
     animation: none !important;
   }
 
   .card-lift,
   .card-lift:hover,
   .glass-panel-hover,
-  .glass-panel-hover:hover {
+  .glass-panel-hover:hover,
+  .btn-tactile,
+  .liquid-gradient-btn {
     transform: none !important;
     transition: none !important;
   }

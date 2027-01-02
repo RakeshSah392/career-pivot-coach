@@ -114,8 +114,9 @@ export const AnalysisPage = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-            <BarChart2 className="w-6 h-6 text-indigo-600 dark:text-indigo-400" /> Skill Gap Analysis
+          <h1 className="text-2xl font-bold text-[#080808] dark:text-white tracking-tight flex items-center gap-2">
+            <BarChart2 className="w-6 h-6 text-[#269BFF] dark:text-[#00E5E5]" />
+            <span className="liquid-gradient-text">Skill Gap</span> Analysis
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
             See which skills you already prove for a target job, what&apos;s missing, and turn gaps into a step-by-step roadmap.
@@ -161,9 +162,9 @@ export const AnalysisPage = () => {
         ].map((item) => (
           <div
             key={item.n}
-            className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"
+            className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl liquid-surface"
           >
-            <span className="w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+            <span className="w-5 h-5 rounded-full liquid-gradient-btn text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
               {item.n}
             </span>
             <div className="min-w-0">

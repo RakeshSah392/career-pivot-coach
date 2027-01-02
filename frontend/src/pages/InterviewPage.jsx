@@ -8,7 +8,9 @@ import {
   CheckCircle2,
   Award,
   AlertCircle,
+  ChevronLeft,
   ChevronRight,
+  SkipForward,
   Trash2,
   AlertTriangle,
   Lightbulb,
@@ -28,6 +30,7 @@ import { SolutionCodeBlock } from '../components/questions/SolutionCodeBlock.jsx
 import { UnderTheHoodBadge } from '../components/system/UnderTheHoodBadge.jsx';
 import { LiveInterviewRoom } from '../components/interviews/LiveInterviewRoom.jsx';
 import HireReportSection from '../components/interviews/HireReportSection.jsx';
+import { PlainEnglishAnswerBox } from '../components/interviews/PlainEnglishAnswerBox.jsx';
 
 const PRIMARY_STACK_PRESETS = [
   { id: 'mern', label: 'MERN Full-Stack', role: 'MERN Stack Developer', stacks: ['MERN', 'React', 'Node.js', 'MongoDB'] },
@@ -125,6 +128,7 @@ export const InterviewPage = () => {
   const [requestingHint, setRequestingHint] = useState(false);
   const [rephrasing, setRephrasing] = useState(false);
   const [rephrasedText, setRephrasedText] = useState('');
+  const [skippedIds, setSkippedIds] = useState({});
 
   // Sync default targetRole from profile ONLY once so clearing it stays empty.
   const hasSeededRoleRef = useRef(false);
@@ -370,6 +374,7 @@ export const InterviewPage = () => {
         setCodeText('');
         setCodeOutput('');
         setRephrasedText('');
+        setSkippedIds({});
         await loadSessions(res.data._id);
       }
     } catch (err) {
@@ -380,6 +385,26 @@ export const InterviewPage = () => {
   };
 
   const currentQuestion = activeSession?.questions?.[currentQuestionIndex];
+
+  const goToQuestion = (idx) => {
+    const questions = activeSession?.questions || [];
+    if (idx < 0 || idx >= questions.length) return;
+    const targetQ = questions[idx];
+    setCurrentQuestionIndex(idx);
+    setAnswerText(targetQ?.userAnswer || '');
+    setFollowUpAnswerText(targetQ?.followUp?.userAnswer || '');
+    setCodeText('');
+    setCodeOutput('');
+    setRephrasedText('');
+  };
+
+  const handleSkipQuestion = () => {
+    if (!currentQuestion) return;
+    setSkippedIds((prev) => ({ ...prev, [currentQuestion._id]: true }));
+    if (currentQuestionIndex < (activeSession?.questions?.length || 1) - 1) {
+      goToQuestion(currentQuestionIndex + 1);
+    }
+  };
 
   const handleSubmitAnswer = async () => {
     const combinedParts = [];
@@ -577,11 +602,11 @@ export const InterviewPage = () => {
       {errorMsg && <Alert type="danger" message={errorMsg} />}
 
       {/* Session Launcher */}
-      <Card className="border-slate-200 dark:border-slate-800">
+      <Card className="liquid-border">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+            <Sparkles className="w-4 h-4 text-[#477CFF] dark:text-[#00E5E5]" />
+            <h3 className="text-sm font-semibold text-[#080808] dark:text-white">
               Configure Multi-Stack Mock Interview
             </h3>
           </div>
@@ -940,16 +965,11 @@ export const InterviewPage = () => {
               onToggleSpeak={toggleSpeakQuestion}
               submitting={submitting}
               onSubmitResponse={handleSubmitAnswer}
-              onNextQuestion={() => {
-                const nextIdx = Math.min(activeSession.questions.length - 1, currentQuestionIndex + 1);
-                const nextQ = activeSession.questions[nextIdx];
-                setCurrentQuestionIndex(nextIdx);
-                setAnswerText(nextQ?.userAnswer || '');
-                setCodeText('');
-                setCodeOutput('');
-                setRephrasedText('');
-                setFollowUpAnswerText(nextQ?.followUp?.userAnswer || '');
-              }}
+              onPrevQuestion={() => goToQuestion(currentQuestionIndex - 1)}
+              onSkipQuestion={handleSkipQuestion}
+              onNextQuestion={() => goToQuestion(Math.min(activeSession.questions.length - 1, currentQuestionIndex + 1))}
+              onReshuffleRound={handleNewReshuffledRound}
+              reshuffling={creating}
               onExitLiveMode={() => setLiveMode(false)}
               onFinalizeSession={handleFinalizeSession}
               finalizing={finalizing}
@@ -1010,17 +1030,61 @@ export const InterviewPage = () => {
                   </div>
                 )}
 
-                {/* Only reveal the sample answer outline AFTER the user submits an answer */}
-                {currentQuestion.evaluation && currentQuestion.sampleAnswerOutline && (
-                  <div className="bg-slate-50 dark:bg-slate-950/60 p-3 rounded-lg border border-slate-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300">
-                    <span className="font-semibold text-emerald-700 dark:text-emerald-300 block mb-1">
-                      Reference Answer &amp; Explanation
-                    </span>
-                    <pre className="text-[11px] leading-relaxed font-sans whitespace-pre-wrap">
-                      {currentQuestion.sampleAnswerOutline}
-                    </pre>
+                {/* Plain-English Answer Guide (Available on EVERY question — even before answering or if skipped!) */}
+                <PlainEnglishAnswerBox question={currentQuestion} />
+
+                {/* Standard Mode Navigation Bar: Previous, Skip, Fresh Shuffled Questions, Next */}
+                <div className="mt-4 pt-3 border-t border-slate-200/80 dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => goToQuestion(currentQuestionIndex - 1)}
+                      disabled={currentQuestionIndex === 0}
+                      icon={ChevronLeft}
+                    >
+                      Previous
+                    </Button>
+                    {activeSession.status === 'in_progress' &&
+                      !currentQuestion.evaluation &&
+                      currentQuestionIndex < activeSession.questions.length - 1 && (
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={handleSkipQuestion}
+                          icon={SkipForward}
+                        >
+                          Skip Question
+                        </Button>
+                      )}
+                    {skippedIds[currentQuestion._id] && !currentQuestion.evaluation && (
+                      <Badge variant="warning">Skipped</Badge>
+                    )}
                   </div>
-                )}
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={handleNewReshuffledRound}
+                      isLoading={creating}
+                      icon={RotateCcw}
+                      title="Get a brand-new shuffled set of non-repeating questions"
+                    >
+                      Fresh Questions
+                    </Button>
+                    {currentQuestionIndex < activeSession.questions.length - 1 && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => goToQuestion(currentQuestionIndex + 1)}
+                        icon={ChevronRight}
+                      >
+                        Next
+                      </Button>
+                    )}
+                  </div>
+                </div>
               </Card>
 
               {/* Answer Input */}
@@ -1292,23 +1356,27 @@ export const InterviewPage = () => {
                     </div>
                   )}
 
-                  {/* Navigation to next question */}
-                  {currentQuestionIndex < activeSession.totalQuestions - 1 && (
-                    <div className="mt-6 flex justify-end">
+                  {/* Navigation: Previous & Next Question */}
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => goToQuestion(currentQuestionIndex - 1)}
+                      disabled={currentQuestionIndex === 0}
+                      icon={ChevronLeft}
+                    >
+                      Previous Question
+                    </Button>
+                    {currentQuestionIndex < activeSession.totalQuestions - 1 && (
                       <Button
                         size="sm"
-                        onClick={() => {
-                          const nextIdx = currentQuestionIndex + 1;
-                          setCurrentQuestionIndex(nextIdx);
-                          setAnswerText(activeSession.questions[nextIdx]?.userAnswer || '');
-                          setFollowUpAnswerText(activeSession.questions[nextIdx]?.followUp?.userAnswer || '');
-                        }}
+                        onClick={() => goToQuestion(currentQuestionIndex + 1)}
                         icon={ChevronRight}
                       >
                         Proceed to Question {currentQuestionIndex + 2}
                       </Button>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </Card>
               )}
             </div>

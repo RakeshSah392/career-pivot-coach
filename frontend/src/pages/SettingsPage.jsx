@@ -33,10 +33,10 @@ export const SettingsPage = () => {
   ];
 
   return (
-    <div className="max-w-4xl mx-auto py-4 space-y-6 animate-fade-in">
-      <div className="pb-4 border-b border-slate-200 dark:border-slate-800">
+    <div className="max-w-4xl mx-auto py-4 space-y-6 animate-fade-in-up">
+      <div className="pb-4 border-b border-slate-200/75 dark:border-white/[0.08]">
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-          <Settings className="w-6 h-6 text-indigo-500" /> Workspace Settings & Theme
+          <Settings className="w-6 h-6 text-indigo-500" /> Workspace Settings &amp; Theme
         </h1>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
           Customize your visual theme and inspect account verification status.
@@ -64,18 +64,18 @@ export const SettingsPage = () => {
                 key={opt.id}
                 type="button"
                 onClick={() => setTheme(opt.id)}
-                className={`text-left p-4 rounded-xl border transition-all cursor-pointer ${
+                className={`text-left p-4 rounded-2xl border transition-all cursor-pointer ${
                   selected
-                    ? 'border-indigo-500 bg-indigo-500/10 ring-1 ring-indigo-500/30'
-                    : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 hover:border-indigo-400/50'
+                    ? 'border-[#7958F5] dark:border-[#00E5E5] bg-gradient-to-br from-[#00E5E5]/10 via-[#269BFF]/10 to-[#E000E8]/10 ring-1 ring-[#7958F5]/30 dark:ring-[#00E5E5]/30'
+                    : 'border-slate-900/10 dark:border-white/[0.1] bg-white/60 dark:bg-white/[0.03] hover:border-[#477CFF]/50'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
                   <div
-                    className={`w-9 h-9 rounded-lg flex items-center justify-center ${
+                    className={`w-9 h-9 rounded-xl flex items-center justify-center ${
                       selected
-                        ? 'bg-indigo-600 text-white'
-                        : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                        ? 'liquid-gradient-btn text-white'
+                        : 'bg-slate-900/[0.06] dark:bg-white/[0.08] text-slate-600 dark:text-[#b4b7c7]'
                     }`}
                   >
                     <Icon className="w-4 h-4" />

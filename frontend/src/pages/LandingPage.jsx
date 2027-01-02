@@ -63,65 +63,170 @@ export const LandingPage = () => {
 
   return (
     <div className="space-y-24 py-12">
-      {/* Hero Section */}
-      <section className="relative max-w-5xl mx-auto text-center px-4 pt-12 animate-fade-in-up">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-indigo-600 dark:text-indigo-400 text-xs font-semibold uppercase tracking-wider mb-8 animate-fade-in">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Production-Oriented Career Transition Platform</span>
-        </div>
+      {/* Hero Section (Reference-Based Cyan -> Violet -> Magenta Liquid Gradient) */}
+      <section className="relative max-w-6xl mx-auto px-4 pt-8 sm:pt-12 animate-fade-in-up">
+        <div className="max-w-3xl">
+          <div className="kicker-label text-[#477CFF] dark:text-[#00E5E5] font-semibold mb-5 flex items-center gap-2">
+            <span className="inline-block w-6 h-[2px] rounded-full liquid-gradient-fill" />
+            <span>Resume · Skill Gaps · Live Interviews</span>
+          </div>
 
-        <h1 className="text-4xl sm:text-6xl font-extrabold text-zinc-900 dark:text-zinc-50 tracking-tight leading-[1.08] mb-6">
-          Architect Your Next <br />
-          <span className="text-indigo-600 dark:text-indigo-400">
-            Senior Engineering Pivot
-          </span>
-        </h1>
+          <h1 className="text-4xl sm:text-6xl lg:text-[64px] font-extrabold text-[#080808] dark:text-white tracking-tight leading-[1.03] uppercase mb-6">
+            Architect Your Pivot <br />
+            In A <span className="liquid-gradient-text">Straight Line.</span>
+          </h1>
 
-        <p className="text-base sm:text-lg text-zinc-600 dark:text-zinc-400 max-w-2xl mx-auto mb-10 leading-relaxed">
-          Bridge the delta between your existing software experience and modern Cloud, Platform, or Architecture
-          roles using transparent skill gap extraction, custom weekly roadmaps, and mock interview evaluation.
-        </p>
+          <p className="text-base sm:text-lg text-slate-600 dark:text-[#b4b7c7] max-w-2xl mb-8 leading-relaxed">
+            Bridge the delta between your existing software experience and senior engineering roles using
+            explainable ATS scoring, custom weekly roadmaps, and real-time AI mock interview evaluation.
+          </p>
 
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-md sm:max-w-none mx-auto">
-          {isAuthenticated ? (
-            <Link to="/dashboard" className="w-full sm:w-auto">
-              <Button size="lg" icon={ArrowRight} className="w-full sm:w-auto">
-                Enter Dashboard ({candidate?.fullName || 'Active'})
-              </Button>
-            </Link>
-          ) : (
-            <>
-              <Link to="/auth?mode=register" className="w-full sm:w-auto">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 max-w-md sm:max-w-none">
+            {isAuthenticated ? (
+              <Link to="/dashboard" className="w-full sm:w-auto">
                 <Button size="lg" icon={ArrowRight} className="w-full sm:w-auto">
-                  Create Candidate Profile
+                  Enter Dashboard ({candidate?.fullName || 'Active'})
                 </Button>
               </Link>
-              <Link to="/auth?mode=login" className="w-full sm:w-auto">
-                <Button size="lg" variant="secondary" className="w-full sm:w-auto">
-                  Access Existing Profile
-                </Button>
-              </Link>
-            </>
-          )}
+            ) : (
+              <>
+                <Link to="/auth?mode=register" className="w-full sm:w-auto">
+                  <Button size="lg" icon={ArrowRight} className="w-full sm:w-auto">
+                    Create Candidate Profile
+                  </Button>
+                </Link>
+                <Link to="/auth?mode=login" className="w-full sm:w-auto">
+                  <Button size="lg" variant="secondary" className="w-full sm:w-auto">
+                    Explore Workspace
+                  </Button>
+                </Link>
+              </>
+            )}
+          </div>
         </div>
 
-        {/* Live metrics strip */}
-        <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto border border-zinc-200/80 dark:border-white/[0.08] bg-white dark:bg-[#111113] rounded-2xl p-4 sm:p-6 text-center shadow-[var(--shadow-card)] animate-fade-in-up stagger-2">
-          <div>
-            <div className="text-2xl font-bold text-zinc-900 dark:text-zinc-50 mb-0.5 tracking-tight">250+</div>
-            <div className="text-xs text-zinc-600 dark:text-zinc-400">Curated Questions</div>
+        {/* Asymmetric Liquid Gradient Bento Showcase */}
+        <div className="mt-14 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch animate-fade-in-up stagger-2">
+          {/* Left Bento: Deep Black Live Readiness Curve Card */}
+          <div
+            className="lg:col-span-7 rounded-3xl bg-[#080808] text-white liquid-border p-6 sm:p-7 relative overflow-hidden shadow-2xl flex flex-col justify-between"
+            style={{
+              backgroundImage:
+                'radial-gradient(at 15% 15%, rgba(0,229,229,0.22) 0px, transparent 52%), radial-gradient(at 88% 20%, rgba(163,60,242,0.24) 0px, transparent 52%), radial-gradient(at 70% 90%, rgba(240,0,200,0.18) 0px, transparent 55%)',
+            }}
+          >
+            <div className="relative z-10">
+              <div className="flex items-center justify-between gap-2 mb-4">
+                <span className="kicker-label text-[#b4b7c7]">Readiness Position · Live</span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono bg-[#00E5E5]/12 text-[#00E5E5] border border-[#00E5E5]/30">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#00E5E5] animate-pulse" />
+                  Synced in RAM
+                </span>
+              </div>
+
+              <div className="flex items-baseline gap-1 font-mono tabular-nums">
+                <span className="text-4xl sm:text-5xl font-bold tracking-tight text-white">92.4</span>
+                <span className="text-xl liquid-gradient-text font-bold">%</span>
+              </div>
+              <p className="text-xs text-[#b4b7c7] mt-1">
+                Across ATS Match · Skill Evidence · 5-Dimension Mock Rubric
+              </p>
+
+              {/* Precision Liquid Gradient Sparkline */}
+              <div className="mt-6 mb-5">
+                <svg viewBox="0 0 420 96" className="w-full h-24 overflow-visible" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="lgSparkStroke" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stopColor="#00E5E5" />
+                      <stop offset="35%" stopColor="#269BFF" />
+                      <stop offset="70%" stopColor="#A33CF2" />
+                      <stop offset="100%" stopColor="#F000C8" />
+                    </linearGradient>
+                    <linearGradient id="lgSparkFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#7958F5" stopOpacity="0.34" />
+                      <stop offset="100%" stopColor="#00E5E5" stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d="M0,78 C60,72 105,64 155,58 C210,51 255,34 315,28 C355,24 388,16 416,12 L416,96 L0,96 Z"
+                    fill="url(#lgSparkFill)"
+                  />
+                  <path
+                    d="M0,78 C60,72 105,64 155,58 C210,51 255,34 315,28 C355,24 388,16 416,12"
+                    fill="none"
+                    stroke="url(#lgSparkStroke)"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="416" cy="12" r="4.5" fill="#F000C8" />
+                </svg>
+              </div>
+            </div>
+
+            <div className="relative z-10 grid grid-cols-3 gap-3 pt-4 border-t border-white/[0.1] text-xs font-mono tabular-nums">
+              <div>
+                <div className="text-[10px] text-[#b4b7c7] uppercase">Curated Qs</div>
+                <div className="text-sm font-bold text-white mt-0.5">250+</div>
+              </div>
+              <div>
+                <div className="text-[10px] text-[#b4b7c7] uppercase">Explainable</div>
+                <div className="text-sm font-bold text-[#00E5E5] mt-0.5">100%</div>
+              </div>
+              <div>
+                <div className="text-[10px] text-[#b4b7c7] uppercase">Resume Parse</div>
+                <div className="text-sm font-bold text-white mt-0.5">PDF · DOCX</div>
+              </div>
+            </div>
           </div>
-          <div>
-            <div className="text-2xl font-bold text-indigo-600 dark:text-indigo-400 mb-0.5 tracking-tight">100%</div>
-            <div className="text-xs text-zinc-600 dark:text-zinc-400">Explainable Rubrics</div>
-          </div>
-          <div>
-            <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mb-0.5 tracking-tight">PDF & TXT</div>
-            <div className="text-xs text-zinc-600 dark:text-zinc-400">Local Resume Parsing</div>
-          </div>
-          <div>
-            <div className="text-2xl font-bold text-purple-600 dark:text-purple-400 mb-0.5">4-Dimension</div>
-            <div className="text-xs text-slate-600 dark:text-slate-400">Interview Rubric</div>
+
+          {/* Right Bento: Soft White Contrast Card with Liquid Gradient Bars */}
+          <div className="lg:col-span-5 relative rounded-3xl bg-[#F3F4F8] text-[#080808] border border-white/80 p-6 sm:p-7 shadow-2xl flex flex-col justify-between overflow-hidden">
+            <div aria-hidden="true" className="absolute -bottom-14 -right-14 w-52 h-52 rounded-full bg-gradient-to-br from-[#00E5E5]/20 via-[#7958F5]/20 to-[#F000C8]/20 blur-2xl pointer-events-none" />
+            <div className="relative z-10">
+              <div className="flex items-center justify-between gap-2 mb-5">
+                <span className="kicker-label text-slate-600">Sprint Momentum · 7 Days</span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-[#080808] text-white">
+                  <Sparkles className="w-3 h-3 text-[#00E5E5]" />
+                  5D Rubric
+                </span>
+              </div>
+
+              {/* Liquid Gradient Bar Chart */}
+              <div className="flex items-end justify-between gap-2 h-28 px-2 pb-3 border-b border-slate-300/70">
+                {[38, 52, 92, 46, 61, 78, 56].map((h, i) => (
+                  <div key={i} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                    <div
+                      className={`w-full rounded-t-md transition-all ${
+                        i === 2
+                          ? 'bg-gradient-to-t from-[#7958F5] via-[#A33CF2] to-[#E000E8]'
+                          : i === 5
+                          ? 'bg-gradient-to-t from-[#00D9D5] to-[#269BFF]'
+                          : 'bg-slate-300/80'
+                      }`}
+                      style={{ height: `${h}%` }}
+                    />
+                    <span className="text-[10px] font-mono text-slate-600">
+                      {['M', 'T', 'W', 'T', 'F', 'S', 'S'][i]}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="relative z-10 space-y-2.5 mt-4 text-xs font-mono tabular-nums">
+              <div className="flex items-center justify-between">
+                <span className="text-slate-600 font-sans">ATS Keyword Delta</span>
+                <span className="font-bold text-[#080808]">+24 pts</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-slate-600 font-sans">Evidence Coverage</span>
+                <span className="font-bold text-[#477CFF]">94%</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-slate-600 font-sans">AI Eval Guardrails</span>
+                <span className="font-bold text-[#7958F5]">16/16 Pass</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -161,8 +266,8 @@ export const LandingPage = () => {
 
       {/* Step by Step Workflow */}
       <section className="max-w-5xl mx-auto px-4">
-        <div className="border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/60 rounded-3xl p-8 sm:p-12 relative overflow-hidden shadow-sm dark:shadow-none">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="liquid-surface liquid-border rounded-3xl p-8 sm:p-12 relative overflow-hidden">
+          <div className="absolute -top-16 -right-16 w-96 h-96 bg-gradient-to-br from-[#00E5E5]/20 via-[#7958F5]/20 to-[#F000C8]/18 rounded-full blur-3xl pointer-events-none" />
 
           <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mb-8">
             How The Career Pivot Pipeline Operates

@@ -272,12 +272,12 @@ export const AtsScoreCheckerPage = () => {
                     pickFile(e.dataTransfer?.files?.[0]);
                   }}
                   onClick={() => fileInputRef.current?.click()}
-                  className={`h-full min-h-[144px] rounded-xl border-2 border-dashed p-5 flex flex-col items-center justify-center text-center cursor-pointer transition-all ${
+                  className={`h-full min-h-[144px] rounded-2xl border-2 border-dashed p-5 flex flex-col items-center justify-center text-center cursor-pointer transition-all ${
                     dragActive
-                      ? 'border-indigo-500 bg-indigo-500/10'
+                      ? 'border-indigo-500 bg-indigo-500/10 scale-[1.01]'
                       : selectedFile
-                      ? 'border-emerald-400 bg-emerald-50/50 dark:bg-emerald-950/20'
-                      : 'border-slate-300 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-950/50 hover:border-indigo-400'
+                      ? 'border-emerald-400 bg-emerald-500/10'
+                      : 'border-slate-300/80 dark:border-white/[0.12] bg-white/50 dark:bg-white/[0.03] hover:border-indigo-400'
                   }`}
                 >
                   <input

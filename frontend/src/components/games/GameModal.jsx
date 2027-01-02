@@ -8,14 +8,16 @@ export const GameModal = ({ isOpen, gameId = 'pattern_match', email = '', onClos
   const GameComponent = meta.Component;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 dark:bg-black/70 backdrop-blur-sm">
-      <div className="w-full max-w-2xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-slate-800">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#080808]/72 backdrop-blur-md animate-fade-in">
+      <div className="w-full max-w-2xl rounded-2xl liquid-surface liquid-border shadow-2xl overflow-hidden animate-scale-in">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-900/8 dark:border-white/[0.1]">
           <div className="flex items-center gap-2.5">
-            <Gamepad2 className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+            <div className="w-8 h-8 rounded-xl liquid-gradient-btn flex items-center justify-center text-white">
+              <Gamepad2 className="w-4 h-4" />
+            </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">{meta.title}</h3>
-              <p className="text-[11px] text-slate-600 dark:text-slate-400">{meta.subtitle}</p>
+              <h3 className="text-sm font-bold text-[#080808] dark:text-white">{meta.title}</h3>
+              <p className="text-[11px] text-slate-600 dark:text-[#b4b7c7]">{meta.subtitle}</p>
             </div>
           </div>
           <button

@@ -208,13 +208,13 @@ export const PipelineSidebar = ({ onSelectItem }) => {
   const normalizedQuery = query.trim().toLowerCase();
 
   return (
-    <aside className="flex flex-col h-full w-full md:w-80 lg:w-[340px] shrink-0 bg-white dark:bg-[#0b1120] border-r border-slate-200 dark:border-slate-800/80">
+    <aside className="relative z-10 flex flex-col h-full w-full md:w-80 lg:w-[340px] shrink-0 bg-white/78 dark:bg-[#101014]/84 backdrop-blur-xl border-r border-slate-900/8 dark:border-white/[0.1]">
       {/* Sidebar Header */}
-      <div className="px-4 pt-4 pb-3 border-b border-slate-200 dark:border-slate-800/80 space-y-3">
+      <div className="px-4 pt-4 pb-3 border-b border-slate-900/8 dark:border-white/[0.1] space-y-3">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
-              Career Pivot <span className="text-indigo-500">Pipeline</span>
+            <h2 className="text-base font-bold text-[#080808] dark:text-white tracking-tight">
+              Career Pivot <span className="liquid-gradient-text">Pipeline</span>
             </h2>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
               {candidate?.targetRole || 'All-in-one transition workspace'}
@@ -332,19 +332,19 @@ export const PipelineSidebar = ({ onSelectItem }) => {
                       <div
                         className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all ${
                           active
-                            ? 'bg-indigo-600/12 dark:bg-indigo-600/20 border border-indigo-500/30'
+                            ? 'bg-gradient-to-r from-[#00E5E5]/12 via-[#269BFF]/12 to-[#E000E8]/12 border border-[#7958F5]/35 dark:border-[#00E5E5]/35 shadow-sm'
                             : isSoon
-                            ? 'opacity-65 hover:opacity-90 border border-transparent hover:bg-slate-100/70 dark:hover:bg-slate-900/60'
-                            : 'border border-transparent hover:bg-slate-100 dark:hover:bg-slate-900/80'
+                            ? 'opacity-65 hover:opacity-90 border border-transparent hover:bg-slate-100/70 dark:hover:bg-white/[0.04]'
+                            : 'border border-transparent hover:bg-slate-900/[0.04] dark:hover:bg-white/[0.05]'
                         }`}
                       >
                         <div
-                          className={`w-10 h-10 rounded-full shrink-0 flex items-center justify-center ${
+                          className={`w-10 h-10 rounded-full shrink-0 flex items-center justify-center transition-all ${
                             active
-                              ? 'bg-indigo-600 text-white shadow-sm'
+                              ? 'liquid-gradient-btn text-white shadow-sm'
                               : item.completed
-                              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                              ? 'bg-[#00D9D5]/15 text-[#007a78] dark:text-[#00E5E5]'
+                              : 'bg-slate-900/[0.06] dark:bg-white/[0.08] text-slate-600 dark:text-[#b4b7c7]'
                           }`}
                         >
                           <Icon className="w-4.5 h-4.5" />
@@ -355,14 +355,14 @@ export const PipelineSidebar = ({ onSelectItem }) => {
                             <span
                               className={`text-sm font-semibold truncate ${
                                 active
-                                  ? 'text-indigo-700 dark:text-indigo-300'
-                                  : 'text-slate-900 dark:text-slate-100'
+                                  ? 'text-[#080808] dark:text-white'
+                                  : 'text-[#080808]/90 dark:text-[#F3F4F8]'
                               }`}
                             >
                               {item.title}
                             </span>
                             {item.completed ? (
-                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                              <CheckCircle2 className="w-3.5 h-3.5 text-[#00D9D5] shrink-0" />
                             ) : isSoon ? (
                               <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 shrink-0">
                                 {item.badge}

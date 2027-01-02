@@ -20,9 +20,13 @@ import {
   Clock,
   Play,
   Terminal,
+  ChevronLeft,
+  SkipForward,
+  RotateCcw,
 } from 'lucide-react';
 import { Card, Button, Badge } from '../UI.jsx';
 import { SolutionCodeBlock } from '../questions/SolutionCodeBlock.jsx';
+import { PlainEnglishAnswerBox } from './PlainEnglishAnswerBox.jsx';
 import { interviewApi } from '../../api/client.js';
 import { runJavaScriptInSandbox } from '../../utils/browserJsRunner.js';
 
@@ -69,7 +73,11 @@ export const LiveInterviewRoom = ({
   onToggleSpeak,
   submitting,
   onSubmitResponse,
+  onPrevQuestion,
+  onSkipQuestion,
   onNextQuestion,
+  onReshuffleRound,
+  reshuffling = false,
   onExitLiveMode,
   onFinalizeSession,
   finalizing,
@@ -391,20 +399,26 @@ export const LiveInterviewRoom = ({
       {/* Video Stage: AI Interviewer + Candidate Camera */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* AI Interviewer Tile */}
-        <div className="relative rounded-2xl border border-slate-200 dark:border-slate-800 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-5 h-56 flex flex-col items-center justify-center overflow-hidden shadow-inner">
+        <div
+          className="relative rounded-2xl border border-white/[0.12] bg-[#080808] text-white p-5 h-56 flex flex-col items-center justify-center overflow-hidden shadow-inner"
+          style={{
+            backgroundImage:
+              'radial-gradient(at 18% 20%, rgba(0,229,229,0.22) 0px, transparent 52%), radial-gradient(at 85% 80%, rgba(224,0,232,0.22) 0px, transparent 52%), radial-gradient(at 50% 50%, rgba(121,88,245,0.18) 0px, transparent 60%)',
+          }}
+        >
           <div
             className={`w-20 h-20 rounded-full flex items-center justify-center border-2 transition-all ${
               isSpeaking
-                ? 'border-emerald-400 bg-indigo-600/40 ring-8 ring-emerald-400/20 animate-pulse'
-                : 'border-indigo-400/50 bg-indigo-600/20'
+                ? 'border-[#00E5E5] bg-gradient-to-br from-[#00E5E5]/30 via-[#7958F5]/30 to-[#E000E8]/30 ring-8 ring-[#00E5E5]/20 animate-pulse'
+                : 'border-[#7958F5]/60 bg-gradient-to-br from-[#269BFF]/20 to-[#A33CF2]/20'
             }`}
           >
-            <Bot className="w-10 h-10 text-indigo-200" />
+            <Bot className="w-10 h-10 text-white" />
           </div>
           <div className="mt-3 text-xs font-bold tracking-wide">
             AI Technical Interviewer
           </div>
-          <div className="text-[11px] text-indigo-200/80 mt-0.5">
+          <div className="text-[11px] text-[#b4b7c7] mt-0.5">
             {isSpeaking ? 'Speaking question...' : submitting ? 'Evaluating your answer...' : 'Listening to your explanation'}
           </div>
 
@@ -419,7 +433,7 @@ export const LiveInterviewRoom = ({
         </div>
 
         {/* Candidate Webcam Tile */}
-        <div className="relative rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-900 text-white h-56 flex flex-col items-center justify-center overflow-hidden">
+        <div className="relative rounded-2xl border border-slate-900/10 dark:border-white/[0.12] bg-[#101014] text-white h-56 flex flex-col items-center justify-center overflow-hidden">
           {cameraOn ? (
             <video
               ref={videoRef}
@@ -555,6 +569,7 @@ export const LiveInterviewRoom = ({
         {currentQuestion?.codeSnippet && (
           <SolutionCodeBlock code={currentQuestion.codeSnippet} title="PROMPT CODE SNIPPET" />
         )}
+        <PlainEnglishAnswerBox question={currentQuestion} />
       </div>
 
       {/* Answer & Optional Side-by-Side Live Code Pad */}
@@ -697,26 +712,59 @@ export const LiveInterviewRoom = ({
         </div>
       )}
 
-      {/* Action Footer */}
+      {/* Action Footer: Previous, Skip, Fresh Questions, Submit/Next/Finish */}
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-        {!evaluation ? (
+        <div className="flex flex-wrap items-center gap-2">
           <Button
-            variant="primary"
-            onClick={onSubmitResponse}
-            loading={submitting}
-            disabled={!answerText.trim() && !codeText.trim()}
+            variant="outline"
+            size="sm"
+            onClick={onPrevQuestion}
+            disabled={currentIndex === 0}
           >
-            <Send className="w-4 h-4 mr-1.5" /> Submit Explanation &amp; Code
+            <ChevronLeft className="w-4 h-4 mr-1" /> Previous
           </Button>
-        ) : !isLast ? (
-          <Button variant="primary" onClick={onNextQuestion}>
-            Next Interview Question <ChevronRight className="w-4 h-4 ml-1" />
-          </Button>
-        ) : (
-          <Button variant="success" onClick={onFinalizeSession} loading={finalizing}>
-            Finish &amp; View Final Interview Scorecard
-          </Button>
-        )}
+          {!evaluation && !isLast && (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={onSkipQuestion}
+            >
+              <SkipForward className="w-3.5 h-3.5 mr-1" /> Skip
+            </Button>
+          )}
+          {onReshuffleRound && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onReshuffleRound}
+              isLoading={reshuffling}
+              title="Start a brand-new shuffled set of non-repeating questions"
+            >
+              <RotateCcw className="w-3.5 h-3.5 mr-1" /> Fresh Questions
+            </Button>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {!evaluation ? (
+            <Button
+              variant="primary"
+              onClick={onSubmitResponse}
+              loading={submitting}
+              disabled={!answerText.trim() && !codeText.trim()}
+            >
+              <Send className="w-4 h-4 mr-1.5" /> Submit Explanation &amp; Code
+            </Button>
+          ) : !isLast ? (
+            <Button variant="primary" onClick={onNextQuestion}>
+              Next Interview Question <ChevronRight className="w-4 h-4 ml-1" />
+            </Button>
+          ) : (
+            <Button variant="success" onClick={onFinalizeSession} loading={finalizing}>
+              Finish &amp; View Final Interview Scorecard
+            </Button>
+          )}
+        </div>
       </div>
     </Card>
   );

@@ -396,10 +396,10 @@ export const SiteAssistantWidget = () => {
       {open && (
         <section
           aria-label="Career Pivot Coach AI Assistant"
-          className="w-[calc(100vw-2rem)] sm:w-[390px] h-[520px] max-h-[76vh] rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl flex flex-col overflow-hidden"
+          className="w-[calc(100vw-2rem)] sm:w-[390px] h-[520px] max-h-[76vh] rounded-2xl liquid-surface liquid-border shadow-2xl flex flex-col overflow-hidden animate-scale-in"
         >
           {/* Header */}
-          <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-indigo-600 text-white flex items-center justify-between gap-2 shrink-0">
+          <div className="px-4 py-3 border-b border-white/15 liquid-gradient-btn text-white flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2 min-w-0">
               <div className="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
                 <Bot className="w-4 h-4" />

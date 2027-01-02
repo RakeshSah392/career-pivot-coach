@@ -126,8 +126,8 @@ export const ProofAnalyticsPage = () => {
   }
 
   return (
-    <div className="max-w-6xl mx-auto py-6 space-y-6">
-      <div className="pb-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="max-w-6xl mx-auto py-6 space-y-6 animate-fade-in-up">
+      <div className="pb-4 border-b border-slate-200/75 dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
             <TrendingUp className="w-6 h-6 text-emerald-600 dark:text-emerald-400" /> Before / After Proof Analytics

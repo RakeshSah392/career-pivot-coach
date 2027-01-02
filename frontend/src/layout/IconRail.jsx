@@ -41,13 +41,13 @@ export const IconRail = ({
   const isActive = (path) => location.pathname === path;
 
   return (
-    <aside className="hidden md:flex flex-col items-center justify-between w-14 shrink-0 py-3 bg-slate-100 dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800/80 select-none">
+    <aside className="relative z-10 hidden md:flex flex-col items-center justify-between w-14 shrink-0 py-3 bg-white/78 dark:bg-[#080808]/86 backdrop-blur-xl border-r border-slate-900/8 dark:border-white/[0.1] select-none">
       {/* Top Icons */}
       <div className="flex flex-col items-center gap-2">
         <Link
           to="/"
           title="Career Pivot Coach — Home"
-          className="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-indigo-400 flex items-center justify-center text-white shadow-md shadow-indigo-600/25 hover:scale-105 transition-transform mb-2"
+          className="w-9 h-9 rounded-xl liquid-gradient-btn flex items-center justify-center text-white shadow-md shadow-[#7958F5]/30 hover:scale-105 transition-transform mb-2"
         >
           <Compass className="w-5 h-5" />
         </Link>
@@ -56,7 +56,7 @@ export const IconRail = ({
           type="button"
           onClick={onToggleSidebar}
           title={sidebarOpen ? 'Collapse pipeline sidebar' : 'Expand pipeline sidebar'}
-          className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+          className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-white/[0.08] hover:text-[#080808] dark:hover:text-white transition-colors cursor-pointer"
         >
           {sidebarOpen ? (
             <PanelLeftClose className="w-4.5 h-4.5" />
@@ -68,10 +68,10 @@ export const IconRail = ({
         <Link
           to="/dashboard"
           title="Dashboard Overview"
-          className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors ${
+          className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
             isActive('/dashboard')
-              ? 'bg-indigo-600 text-white shadow-sm'
-              : 'text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+              ? 'liquid-gradient-btn text-white shadow-sm shadow-[#269BFF]/30'
+              : 'text-slate-500 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-white/[0.08] hover:text-[#080808] dark:hover:text-white'
           }`}
         >
           <Layers className="w-4.5 h-4.5" />

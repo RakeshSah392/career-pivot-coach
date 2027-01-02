@@ -378,7 +378,8 @@ export const RoadmapPage = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-            <Map className="w-6 h-6 text-indigo-600 dark:text-indigo-400" /> Learning Roadmap &amp; Portfolio
+            <Map className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+            <span className="liquid-gradient-text">Learning Roadmap</span> &amp; Portfolio
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
             Level-calibrated study plans for any tech stack (Fresher → Senior) — or built straight from your Skill Gap Analysis.

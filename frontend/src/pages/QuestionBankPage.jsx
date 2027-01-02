@@ -240,12 +240,13 @@ export const QuestionBankPage = () => {
     : 0;
 
   return (
-    <div className="max-w-6xl mx-auto py-6 space-y-6">
+    <div className="max-w-6xl mx-auto py-6 space-y-6 animate-fade-in-up">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200/75 dark:border-white/[0.08]">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-            <Code2 className="w-6 h-6 text-indigo-600 dark:text-indigo-400" /> DSA Lab &amp; Tech Stack Dashboards
+            <Code2 className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+            <span className="liquid-gradient-text">DSA Lab</span> &amp; Tech Stack Dashboards
           </h1>
           <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
             Prerequisites &amp; 1,150 tiered DSA problems, plus 12 isolated Tech Stack dashboards (500+ questions each) and the Core 250 Q&amp;A bank.
